@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  # قاعدة البيانات PostgreSQL
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: shein_tracker
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # التطبيق الرئيسي
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://postgres:password@postgres:5432/shein_tracker
+      - USE_SQLITE=false
+      - ENVIRONMENT=development
+    depends_on:
+      - postgres
+    volumes:
+      - ./uploads:/app/uploads
+      - ./static:/app/static
+
+volumes:
+  postgres_data:

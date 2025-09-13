@@ -1,0 +1,2061 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>شين تريكر - لوحة التحكم المتطورة</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Enhanced Color System with Light/Dark Mode */
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --warning-gradient: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            --danger-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            
+            /* Light Mode Colors */
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            --header-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            --kpi-section-gradient: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+            --charts-section-gradient: linear-gradient(135deg, rgba(102,126,234,0.05) 0%, rgba(118,75,162,0.05) 100%);
+            --actions-section-gradient: linear-gradient(135deg, rgba(240,147,251,0.05) 0%, rgba(245,87,108,0.05) 100%);
+            --table-section-gradient: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.08) 100%);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --glass-hover: rgba(255, 255, 255, 0.15);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.8);
+            --text-tertiary: rgba(255, 255, 255, 0.6);
+        }
+        
+        /* Dark Mode Colors - Enhanced */
+        [data-theme="dark"] {
+            --bg-gradient: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 30%, #16213e 70%, #0f3460 100%);
+            --header-gradient: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 50%, #16213e 100%);
+            --kpi-section-gradient: linear-gradient(135deg, rgba(79,172,254,0.08) 0%, rgba(0,242,254,0.05) 100%);
+            --charts-section-gradient: linear-gradient(135deg, rgba(67,233,123,0.06) 0%, rgba(56,249,215,0.04) 100%);
+            --actions-section-gradient: linear-gradient(135deg, rgba(240,147,251,0.06) 0%, rgba(245,87,108,0.04) 100%);
+            --table-section-gradient: linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%);
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --glass-hover: rgba(255, 255, 255, 0.08);
+            --text-primary: #f1f5f9;
+            --text-secondary: rgba(241, 245, 249, 0.85);
+            --text-tertiary: rgba(241, 245, 249, 0.65);
+        }
+
+        /* Dark Mode Table Styling */
+        [data-theme="dark"] .bg-white {
+            background-color: rgba(30, 41, 59, 0.8) !important;
+            color: #f1f5f9 !important;
+        }
+
+        [data-theme="dark"] .text-gray-900 {
+            color: #f1f5f9 !important;
+        }
+
+        [data-theme="dark"] .text-gray-500 {
+            color: rgba(241, 245, 249, 0.65) !important;
+        }
+
+        [data-theme="dark"] .text-gray-600 {
+            color: rgba(241, 245, 249, 0.8) !important;
+        }
+
+        [data-theme="dark"] .hover\:bg-gray-50:hover {
+            background-color: rgba(51, 65, 85, 0.5) !important;
+        }
+
+        [data-theme="dark"] .divide-gray-100 > * + * {
+            border-color: rgba(71, 85, 105, 0.3) !important;
+        }
+
+        [data-theme="dark"] .border-gray-200 {
+            border-color: rgba(71, 85, 105, 0.3) !important;
+        }
+
+        [data-theme="dark"] .bg-gray-100 {
+            background-color: rgba(51, 65, 85, 0.5) !important;
+        }
+
+        [data-theme="dark"] .text-gray-800 {
+            color: #f1f5f9 !important;
+        }
+
+        [data-theme="dark"] .bg-blue-100 {
+            background-color: rgba(59, 130, 246, 0.2) !important;
+        }
+
+        [data-theme="dark"] .text-blue-800 {
+            color: #93c5fd !important;
+        }
+
+        [data-theme="dark"] .bg-green-100 {
+            background-color: rgba(34, 197, 94, 0.2) !important;
+        }
+
+        [data-theme="dark"] .text-green-800 {
+            color: #86efac !important;
+        }
+
+        [data-theme="dark"] .bg-yellow-100 {
+            background-color: rgba(234, 179, 8, 0.2) !important;
+        }
+
+        [data-theme="dark"] .text-yellow-800 {
+            color: #fde047 !important;
+        }
+
+        [data-theme="dark"] .bg-purple-100 {
+            background-color: rgba(147, 51, 234, 0.2) !important;
+        }
+
+        [data-theme="dark"] .text-purple-800 {
+            color: #c4b5fd !important;
+        }
+
+        [data-theme="dark"] .bg-indigo-100 {
+            background-color: rgba(99, 102, 241, 0.2) !important;
+        }
+
+        [data-theme="dark"] .text-indigo-800 {
+            color: #a5b4fc !important;
+        }
+
+        [data-theme="dark"] .bg-orange-100 {
+            background-color: rgba(249, 115, 22, 0.2) !important;
+        }
+
+        [data-theme="dark"] .text-orange-800 {
+            color: #fed7aa !important;
+        }
+
+        [data-theme="dark"] .bg-red-100 {
+            background-color: rgba(239, 68, 68, 0.2) !important;
+        }
+
+        [data-theme="dark"] .text-red-800 {
+            color: #fca5a5 !important;
+        }
+
+        /* Dark Mode Table Text and Borders - Enhanced */
+        [data-theme="dark"] .text-gray-700 {
+            color: rgba(241, 245, 249, 0.9) !important;
+        }
+
+        [data-theme="dark"] .text-gray-800 {
+            color: #f1f5f9 !important;
+        }
+
+        [data-theme="dark"] .text-gray-400 {
+            color: rgba(241, 245, 249, 0.5) !important;
+        }
+
+        [data-theme="dark"] .text-gray-300 {
+            color: rgba(241, 245, 249, 0.7) !important;
+        }
+
+        [data-theme="dark"] .text-gray-200 {
+            color: rgba(241, 245, 249, 0.8) !important;
+        }
+
+        [data-theme="dark"] .text-gray-100 {
+            color: rgba(241, 245, 249, 0.9) !important;
+        }
+
+        /* Table borders and separators */
+        [data-theme="dark"] .border-gray-300 {
+            border-color: rgba(71, 85, 105, 0.4) !important;
+        }
+
+        [data-theme="dark"] .border-gray-400 {
+            border-color: rgba(71, 85, 105, 0.5) !important;
+        }
+
+        [data-theme="dark"] .divide-gray-200 > * + * {
+            border-color: rgba(71, 85, 105, 0.4) !important;
+        }
+
+        /* Table cell text colors */
+        [data-theme="dark"] .text-green-600 {
+            color: #4ade80 !important;
+        }
+
+        [data-theme="dark"] .text-red-600 {
+            color: #f87171 !important;
+        }
+
+        [data-theme="dark"] .text-blue-600 {
+            color: #60a5fa !important;
+        }
+
+        [data-theme="dark"] .text-yellow-600 {
+            color: #facc15 !important;
+        }
+
+        [data-theme="dark"] .text-purple-600 {
+            color: #a78bfa !important;
+        }
+
+        [data-theme="dark"] .text-indigo-600 {
+            color: #818cf8 !important;
+        }
+
+        [data-theme="dark"] .text-orange-600 {
+            color: #fb923c !important;
+        }
+
+        /* Button text in dark mode */
+        [data-theme="dark"] .bg-green-500 {
+            background-color: #22c55e !important;
+        }
+
+        [data-theme="dark"] .bg-red-500 {
+            background-color: #ef4444 !important;
+        }
+
+        [data-theme="dark"] .bg-blue-500 {
+            background-color: #3b82f6 !important;
+        }
+
+        [data-theme="dark"] .bg-gray-500 {
+            background-color: #6b7280 !important;
+        }
+
+        /* Input and select styling in dark mode */
+        [data-theme="dark"] select {
+            background-color: rgba(30, 41, 59, 0.8) !important;
+            color: #f1f5f9 !important;
+            border-color: rgba(71, 85, 105, 0.4) !important;
+        }
+
+        [data-theme="dark"] select:focus {
+            border-color: #3b82f6 !important;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1) !important;
+        }
+
+        /* Status badges in dark mode */
+        [data-theme="dark"] .status-badge {
+            color: #f1f5f9 !important;
+            font-weight: 600 !important;
+        }
+
+        /* Enhanced table readability in dark mode */
+        [data-theme="dark"] table {
+            border-collapse: separate !important;
+            border-spacing: 0 !important;
+        }
+
+        [data-theme="dark"] table th {
+            background-color: rgba(30, 41, 59, 0.9) !important;
+            color: #f1f5f9 !important;
+            font-weight: 700 !important;
+            border-bottom: 2px solid rgba(71, 85, 105, 0.6) !important;
+        }
+
+        [data-theme="dark"] table td {
+            background-color: rgba(30, 41, 59, 0.7) !important;
+            color: #f1f5f9 !important;
+            border-bottom: 1px solid rgba(71, 85, 105, 0.3) !important;
+        }
+
+        [data-theme="dark"] table tr:hover td {
+            background-color: rgba(51, 65, 85, 0.8) !important;
+        }
+
+        /* Customer avatar styling in dark mode */
+        [data-theme="dark"] .customer-avatar {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6) !important;
+            color: #ffffff !important;
+            font-weight: 700 !important;
+        }
+
+        /* Font weight improvements for better readability */
+        [data-theme="dark"] .font-bold {
+            font-weight: 700 !important;
+        }
+
+        [data-theme="dark"] .font-medium {
+            font-weight: 600 !important;
+        }
+
+        [data-theme="dark"] .font-semibold {
+            font-weight: 600 !important;
+        }
+
+        /* Text shadow for better contrast */
+        [data-theme="dark"] table td {
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
+        }
+
+        [data-theme="dark"] table th {
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5) !important;
+        }
+        
+        :root {
+            /* Enhanced Typography Scale */
+            --font-size-xs: 0.75rem;      /* 12px */
+            --font-size-sm: 0.875rem;     /* 14px */
+            --font-size-base: 1rem;       /* 16px */
+            --font-size-lg: 1.125rem;     /* 18px */
+            --font-size-xl: 1.25rem;      /* 20px */
+            --font-size-2xl: 1.5rem;      /* 24px */
+            --font-size-3xl: 1.875rem;    /* 30px */
+            --font-size-4xl: 2.25rem;     /* 36px */
+            --font-size-5xl: 3rem;        /* 48px */
+            
+            /* Spacing System */
+            --spacing-xs: 0.25rem;        /* 4px */
+            --spacing-sm: 0.5rem;         /* 8px */
+            --spacing-md: 1rem;           /* 16px */
+            --spacing-lg: 1.5rem;         /* 24px */
+            --spacing-xl: 2rem;           /* 32px */
+            --spacing-2xl: 3rem;          /* 48px */
+            --spacing-3xl: 4rem;          /* 64px */
+            
+            /* Interactive Elements */
+            --transition-fast: 0.15s ease-out;
+            --transition-medium: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-slow: 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        body {
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+            color: var(--text-primary);
+            transition: all var(--transition-medium);
+        }
+        
+        /* Enhanced Typography System */
+        .text-display-large {
+            font-size: var(--font-size-5xl);
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+        }
+        
+        .text-display {
+            font-size: var(--font-size-4xl);
+            font-weight: 700;
+            line-height: 1.2;
+            letter-spacing: -0.015em;
+        }
+        
+        .text-headline {
+            font-size: var(--font-size-3xl);
+            font-weight: 600;
+            line-height: 1.3;
+            letter-spacing: -0.01em;
+        }
+        
+        .text-title {
+            font-size: var(--font-size-2xl);
+            font-weight: 600;
+            line-height: 1.4;
+        }
+        
+        .text-subtitle {
+            font-size: var(--font-size-lg);
+            font-weight: 500;
+            line-height: 1.5;
+        }
+        
+        .text-body {
+            font-size: var(--font-size-base);
+            font-weight: 400;
+            line-height: 1.6;
+        }
+        
+        .text-caption {
+            font-size: var(--font-size-sm);
+            font-weight: 400;
+            line-height: 1.5;
+        }
+        
+        .text-label {
+            font-size: var(--font-size-xs);
+            font-weight: 600;
+            line-height: 1.4;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        /* Enhanced Glassmorphism Effects */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: all var(--transition-medium);
+            padding: var(--spacing-xl);
+            margin: var(--spacing-md);
+            color: var(--text-primary);
+        }
+        
+        .glass-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            background: var(--glass-hover);
+        }
+        
+        /* Section-specific Styling */
+        .section-kpi {
+            background: var(--kpi-section-gradient);
+            padding: var(--spacing-2xl) 0;
+            margin: var(--spacing-xl) 0;
+        }
+        
+        .section-charts {
+            background: var(--charts-section-gradient);
+            padding: var(--spacing-2xl) 0;
+            margin: var(--spacing-xl) 0;
+            border-radius: 24px;
+        }
+        
+        .section-actions {
+            background: var(--actions-section-gradient);
+            padding: var(--spacing-2xl) 0;
+            margin: var(--spacing-xl) 0;
+            border-radius: 24px;
+        }
+        
+        .section-table {
+            background: var(--table-section-gradient);
+            padding: var(--spacing-xl) 0;
+            margin: var(--spacing-xl) 0;
+            border-radius: 24px;
+        }
+        
+        /* Modern Gradient Cards */
+        .gradient-card-blue {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+        
+        .gradient-card-purple {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            box-shadow: 0 10px 30px rgba(240, 147, 251, 0.3);
+        }
+        
+        .gradient-card-green {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            box-shadow: 0 10px 30px rgba(67, 233, 123, 0.3);
+        }
+        
+        .gradient-card-orange {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            box-shadow: 0 10px 30px rgba(250, 112, 154, 0.3);
+        }
+        
+        /* Enhanced Modern Buttons */
+        .btn-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            transition: all var(--transition-medium);
+            display: inline-flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-lg) var(--spacing-xl);
+            border-radius: 16px;
+            font-weight: 600;
+            font-size: var(--font-size-base);
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-gradient:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 12px 30px rgba(102, 126, 234, 0.6);
+        }
+        
+        .btn-gradient:active {
+            transform: translateY(-1px) scale(1.01);
+            transition: all var(--transition-fast);
+        }
+        
+        /* Button Icon Styling */
+        .btn-icon {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--font-size-lg);
+        }
+        
+        .btn-text {
+            font-weight: 600;
+            letter-spacing: 0.01em;
+        }
+        
+        /* Button Variants */
+        .btn-primary {
+            background: var(--primary-gradient);
+            color: white;
+        }
+        
+        .btn-success {
+            background: var(--success-gradient);
+            color: white;
+        }
+        
+        .btn-warning {
+            background: var(--warning-gradient);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: var(--danger-gradient);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: var(--secondary-gradient);
+            color: white;
+        }
+        
+        /* Interactive Icon Buttons */
+        .icon-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: var(--font-size-lg);
+            transition: all var(--transition-medium);
+            cursor: pointer;
+        }
+        
+        .icon-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+        
+        /* Modern Table */
+        .modern-table {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .table-header {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        }
+        
+        /* Status Indicators */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+            gap: 6px;
+        }
+        
+        /* Customer Avatar */
+        .customer-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 16px;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+        
+        /* Chart Container */
+        .chart-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        /* Animations */
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        .animate-slide-up {
+            animation: slideInUp 0.6s ease-out;
+        }
+        
+        .animate-fade-scale {
+            animation: fadeInScale 0.5s ease-out;
+        }
+        
+        /* Top Customer Card */
+        .top-customer-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .top-customer-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            transform: rotate(45deg);
+        }
+        
+        /* Notification System */
+        .notification {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            padding: 16px 24px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            z-index: 1000;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .notification.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .notification.success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+        
+        .notification.error {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+        
+        .notification.info {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        }
+        
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .glass-card {
+                margin: 8px;
+            }
+            
+            .grid-responsive {
+                grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            }
+            
+            .mobile-scroll {
+                overflow-x: auto;
+            }
+        }
+        
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 3px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+        
+        /* Loading Animation */
+        .loading-spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-left-color: #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Dark Mode Toggle */
+        .theme-toggle {
+            position: fixed;
+            top: 24px;
+            left: 24px;
+            z-index: 1000;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all var(--transition-medium);
+            backdrop-filter: blur(20px);
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .theme-toggle:hover {
+            background: var(--glass-hover);
+            transform: scale(1.05);
+        }
+        
+        .theme-toggle i {
+            font-size: 16px;
+            transition: transform var(--transition-medium);
+        }
+        
+        .theme-toggle.rotating i {
+            transform: rotate(180deg);
+        }
+        
+        /* Dark Mode Enhanced Effects */
+        [data-theme="dark"] .glass-card {
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.1);
+        }
+        
+        [data-theme="dark"] .glass-card:hover {
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.2);
+        }
+        
+        [data-theme="dark"] .gradient-card-blue {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3730a3 100%);
+            box-shadow: 0 10px 30px rgba(30, 58, 138, 0.4);
+        }
+        
+        [data-theme="dark"] .gradient-card-purple {
+            background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+            box-shadow: 0 10px 30px rgba(124, 58, 237, 0.4);
+        }
+        
+        [data-theme="dark"] .gradient-card-green {
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            box-shadow: 0 10px 30px rgba(5, 150, 105, 0.4);
+        }
+        
+        [data-theme="dark"] .gradient-card-orange {
+            background: linear-gradient(135deg, #ea580c 0%, #f59e0b 100%);
+            box-shadow: 0 10px 30px rgba(234, 88, 12, 0.4);
+        }
+        
+        [data-theme="dark"] .btn-gradient {
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+        }
+        
+        [data-theme="dark"] .btn-gradient:hover {
+            box-shadow: 0 12px 30px rgba(59, 130, 246, 0.6);
+        }
+    </style>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'primary': '#667eea',
+                        'secondary': '#764ba2',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="min-h-screen" style="background: var(--bg-gradient); background-attachment: fixed;">
+    
+    <!-- Dark Mode Toggle -->
+    <div class="theme-toggle" onclick="toggleTheme()">
+        <i class="fas fa-sun" id="theme-icon"></i>
+        <span id="theme-text">الوضع النهاري</span>
+    </div>
+    
+    <!-- Notification Area -->
+    <div id="notification" class="notification"></div>
+    
+    <!-- Main Container -->
+    <div class="min-h-screen p-4 lg:p-8">
+        
+        <!-- Enhanced Header Section -->
+        <div class="glass-card rounded-3xl animate-fade-scale" style="background: var(--header-gradient); padding: var(--spacing-2xl); margin-bottom: var(--spacing-2xl);">
+            <div class="flex flex-col lg:flex-row items-center justify-between" style="gap: var(--spacing-xl);">
+                <div class="flex items-center mb-4 lg:mb-0" style="gap: var(--spacing-lg);">
+                    <div class="w-20 h-20 bg-gradient-to-r from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-xl">
+                        <i class="fas fa-chart-line text-white text-display"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-display-large text-white mb-2">شين تريكر</h1>
+                        <p class="text-subtitle text-white/90">لوحة التحكم المتطورة</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center" style="gap: var(--spacing-lg);">
+                    <div class="text-right text-white">
+                        <p class="text-caption opacity-90">مرحباً بك</p>
+                        <p class="text-subtitle font-semibold" id="current-time"></p>
+                    </div>
+                    <div class="w-14 h-14 bg-white/20 rounded-full flex items-center justify-center backdrop-filter backdrop-blur-lg">
+                        <i class="fas fa-user text-white text-title"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Enhanced KPI Cards Section -->
+        <div class="section-kpi">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-8">
+                    <h2 class="text-headline text-white mb-3">المؤشرات الرئيسية للأداء</h2>
+                    <p class="text-body text-white/80">نظرة شاملة على أداء النظام</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    
+                    <!-- Total Orders Card -->
+                    <div class="glass-card gradient-card-blue rounded-3xl text-white animate-slide-up" style="animation-delay: 0.1s; padding: var(--spacing-2xl);">
+                        <div class="flex items-center justify-between mb-6">
+                            <div class="p-5 bg-white/20 rounded-2xl shadow-lg">
+                                <i class="fas fa-shopping-cart text-3xl"></i>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-label text-white/80 mb-2">إجمالي الطلبات</p>
+                                <p class="text-display font-bold" id="total-orders">{{ total_orders or 0 }}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center text-white/90 pt-4 border-t border-white/20">
+                            <div class="flex items-center gap-2">
+                                <i class="fas fa-trend-up text-green-300"></i>
+                                <span class="text-caption font-medium">+12% هذا الشهر</span>
+                            </div>
+                        </div>
+                    </div>
+            
+                    <!-- Total Revenue Card -->
+                    <div class="glass-card gradient-card-green rounded-3xl text-white animate-slide-up" style="animation-delay: 0.2s; padding: var(--spacing-2xl);">
+                        <div class="flex items-center justify-between mb-6">
+                            <div class="p-5 bg-white/20 rounded-2xl shadow-lg">
+                                <i class="fas fa-dollar-sign text-3xl"></i>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-label text-white/80 mb-2">إجمالي الإيرادات</p>
+                                <p class="text-display font-bold">${{ "%.2f"|format(total_revenue or 0) }}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center text-white/90 pt-4 border-t border-white/20">
+                            <div class="flex items-center gap-2">
+                                <i class="fas fa-trend-up text-green-300"></i>
+                                <span class="text-caption font-medium">+8% هذا الشهر</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Paid Amount Card -->
+                    <div class="glass-card gradient-card-purple rounded-3xl text-white animate-slide-up" style="animation-delay: 0.3s; padding: var(--spacing-2xl);">
+                        <div class="flex items-center justify-between mb-6">
+                            <div class="p-5 bg-white/20 rounded-2xl shadow-lg">
+                                <i class="fas fa-check-circle text-3xl"></i>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-label text-white/80 mb-2">المبلغ المدفوع</p>
+                                <p class="text-display font-bold">${{ "%.2f"|format(total_paid or 0) }}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center text-white/90 pt-4 border-t border-white/20">
+                            <div class="flex items-center gap-2">
+                                <i class="fas fa-trend-up text-green-300"></i>
+                                <span class="text-caption font-medium">+15% هذا الشهر</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Remaining Amount Card -->
+                    <div class="glass-card gradient-card-orange rounded-3xl text-white animate-slide-up" style="animation-delay: 0.4s; padding: var(--spacing-2xl);">
+                        <div class="flex items-center justify-between mb-6">
+                            <div class="p-5 bg-white/20 rounded-2xl shadow-lg">
+                                <i class="fas fa-hourglass-half text-3xl"></i>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-label text-white/80 mb-2">المبلغ المتبقي</p>
+                                <p class="text-display font-bold">${{ "%.2f"|format(total_remaining or 0) }}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center text-white/90 pt-4 border-t border-white/20">
+                            <div class="flex items-center gap-2">
+                                <i class="fas fa-trend-down text-red-300"></i>
+                                <span class="text-caption font-medium">-5% هذا الشهر</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Enhanced Charts and Status Section -->
+        <div class="section-charts">
+            <div class="container mx-auto px-4">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    
+                    <!-- Interactive Order Status Chart -->
+                    <div class="lg:col-span-2 chart-container animate-fade-scale">
+                        <div class="flex items-center justify-between mb-8">
+                            <div>
+                                <h3 class="text-title font-bold text-gray-800 mb-2">إحصائيات حالات الطلبات</h3>
+                                <p class="text-caption text-gray-600">انقر على أي جزء للفلترة حسب الحالة</p>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <button onclick="refreshStatusStats()" class="icon-btn bg-blue-100 text-blue-600 hover:bg-blue-200" title="تحديث البيانات">
+                                    <i class="fas fa-sync-alt"></i>
+                                </button>
+                                <button onclick="toggleChartType()" class="icon-btn bg-purple-100 text-purple-600 hover:bg-purple-200" title="تغيير نوع الرسم">
+                                    <i class="fas fa-chart-pie"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="h-80 relative">
+                            <canvas id="statusChart"></canvas>
+                        </div>
+                        <div class="mt-6 p-4 bg-gray-50 rounded-xl">
+                            <div class="flex items-center justify-between text-caption text-gray-600">
+                                <span>💡 نصيحة: انقر على أي قسم في الرسم البياني لفلترة الجدول</span>
+                                <span>آخر تحديث: <span id="chart-last-update">الآن</span></span>
+                            </div>
+                        </div>
+                    </div>
+            
+            <!-- Top Customer Card -->
+            <div class="top-customer-card glass-card rounded-3xl p-8 animate-fade-scale relative">
+                <div class="relative z-10">
+                    <h3 class="text-xl font-bold text-white mb-6">أفضل عميل</h3>
+                    
+                    <div class="flex flex-col items-center text-center">
+                        <div class="customer-avatar mb-4 text-2xl bg-white/20">
+                            {% if top_customers and top_customers|length > 0 %}
+                                {{ top_customers[0][0][:2].upper() }}
+                            {% else %}
+                                --
+                            {% endif %}
+                        </div>
+                        
+                        <h4 class="text-xl font-bold text-white mb-2">
+                            {% if top_customers and top_customers|length > 0 %}
+                                {{ top_customers[0][0] }}
+                            {% else %}
+                                لا توجد بيانات
+                            {% endif %}
+                        </h4>
+                        
+                        <p class="text-white/80 text-sm mb-4">
+                            {% if top_customers and top_customers|length > 0 %}
+                                إجمالي المشتريات: ${{ "%.2f"|format(top_customers[0][3] or 0) }}
+                            {% else %}
+                                لا توجد مشتريات
+                            {% endif %}
+                        </p>
+                        
+                        <div class="w-full bg-white/20 rounded-full h-2 mb-4">
+                            <div class="bg-white h-2 rounded-full" style="width: 85%"></div>
+                        </div>
+                        
+                        <button onclick="showCustomerDetails()" class="bg-white/20 hover:bg-white/30 text-white px-6 py-2 rounded-xl font-medium transition-colors">
+                            عرض التفاصيل
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Enhanced Action Buttons Section -->
+        <div class="section-actions">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-8">
+                    <h2 class="text-headline text-white mb-3">الإجراءات الرئيسية</h2>
+                    <p class="text-body text-white/80">الوصول السريع للوظائف الأساسية</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    
+                    <a href="/add-order" class="btn-gradient glass-card rounded-2xl text-white text-center group animate-slide-up hover:scale-105 transition-all duration-300" style="padding: var(--spacing-2xl); text-decoration: none;">
+                        <div class="flex flex-col items-center">
+                            <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                                <i class="fas fa-plus text-2xl"></i>
+                            </div>
+                            <h3 class="text-subtitle font-bold mb-2">إضافة طلب جديد</h3>
+                            <p class="text-caption text-white/80">إنشاء طلب جديد للعملاء</p>
+                        </div>
+                    </a>
+            
+            <a href="/customers" class="glass-card rounded-2xl p-6 text-white text-center group animate-slide-up hover:scale-105 transition-all duration-300" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); animation-delay: 0.1s;">
+                <div class="text-4xl mb-4 group-hover:scale-110 transition-transform">
+                    <i class="fas fa-users"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-2">إدارة العملاء</h3>
+                <p class="text-white/80 text-sm">عرض وإدارة قائمة العملاء</p>
+            </a>
+            
+            <a href="/invoices" class="glass-card rounded-2xl p-6 text-white text-center group animate-slide-up hover:scale-105 transition-all duration-300" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); animation-delay: 0.2s;">
+                <div class="text-4xl mb-4 group-hover:scale-110 transition-transform">
+                    <i class="fas fa-file-invoice"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-2">الفواتير</h3>
+                <p class="text-white/80 text-sm">إدارة وطباعة الفواتير</p>
+            </a>
+            
+            <a href="/reports" class="glass-card rounded-2xl p-6 text-white text-center group animate-slide-up hover:scale-105 transition-all duration-300" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); animation-delay: 0.3s;">
+                <div class="text-4xl mb-4 group-hover:scale-110 transition-transform">
+                    <i class="fas fa-chart-bar"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-2">التقارير</h3>
+                <p class="text-white/80 text-sm">عرض التقارير والإحصائيات</p>
+            </a>
+        </div>
+        
+        <!-- Modern Orders Table -->
+        <div class="modern-table animate-fade-scale">
+            <div class="table-header p-6">
+                <div class="flex flex-col lg:flex-row items-center justify-between">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4 lg:mb-0">آخر الطلبات</h2>
+                    
+                    <div class="flex items-center space-x-4">
+                        <!-- Status Filter -->
+                        <select id="statusFilter" onchange="filterOrdersByStatus()" class="bg-white border border-gray-200 rounded-xl px-4 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm">
+                            <option value="">جميع الحالات</option>
+                            <option value="received">🔵 تم الاستلام</option>
+                            <option value="confirmed">👍 تم التأكيد</option>
+                            <option value="processing">⚙️ قيد المعالجة</option>
+                            <option value="shipped">🚚 تم الشحن</option>
+                            <option value="delivered">✅ تم التسليم</option>
+                            <option value="returned">↩️ مرتجع</option>
+                            <option value="cancelled">❌ ملغي</option>
+                        </select>
+                        
+                        <button onclick="refreshOrdersTable()" class="p-2 bg-blue-100 hover:bg-blue-200 rounded-xl transition-colors">
+                            <i class="fas fa-sync-alt text-blue-600"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mobile-scroll">
+                <table class="min-w-full">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-4 text-right text-xs font-bold text-gray-600 uppercase tracking-wider">العميل</th>
+                            <th class="px-6 py-4 text-right text-xs font-bold text-gray-600 uppercase tracking-wider">رقم الطلب</th>
+                            <th class="px-6 py-4 text-right text-xs font-bold text-gray-600 uppercase tracking-wider">الإجمالي</th>
+                            <th class="px-6 py-4 text-right text-xs font-bold text-gray-600 uppercase tracking-wider">المدفوع</th>
+                            <th class="px-6 py-4 text-right text-xs font-bold text-gray-600 uppercase tracking-wider">المتبقي</th>
+                            <th class="px-6 py-4 text-right text-xs font-bold text-gray-600 uppercase tracking-wider">الحالة</th>
+                            <th class="px-6 py-4 text-right text-xs font-bold text-gray-600 uppercase tracking-wider">تغيير الحالة</th>
+                            <th class="px-6 py-4 text-right text-xs font-bold text-gray-600 uppercase tracking-wider">الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        {% for order in (recent_orders or []) %}
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <!-- Customer with Avatar -->
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center">
+                                    <div class="customer-avatar mr-4 text-sm">
+                                        {{ order[1][:2].upper() }}
+                                    </div>
+                                    <div>
+                                        <div class="text-sm font-bold text-gray-900">{{ order[1] }}</div>
+                                        <div class="text-sm text-gray-500">عميل مميز</div>
+                                    </div>
+                                </div>
+                            </td>
+                            
+                            <!-- Order ID with Modern Badge -->
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="status-badge bg-blue-100 text-blue-800">
+                                    <i class="fas fa-hashtag"></i>
+                                    {{ order[0] }}
+                                </span>
+                            </td>
+                            
+                            <!-- Total Amount -->
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900">
+                                ${{ "%.2f"|format(order[2]) }}
+                            </td>
+                            
+                            <!-- Paid Amount -->
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-green-600">
+                                ${{ "%.2f"|format(order[3]) }}
+                            </td>
+                            
+                            <!-- Remaining Amount -->
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-red-600">
+                                ${{ "%.2f"|format(order[4]) }}
+                            </td>
+                            
+                            <!-- Modern Status Badge -->
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                {% set status = order[5] %}
+                                {% if status == 'delivered' %}
+                                <span class="status-badge bg-green-100 text-green-800">
+                                    <i class="fas fa-check-circle"></i>
+                                    تم التسليم
+                                </span>
+                                {% elif status == 'shipped' %}
+                                <span class="status-badge bg-blue-100 text-blue-800">
+                                    <i class="fas fa-shipping-fast"></i>
+                                    تم الشحن
+                                </span>
+                                {% elif status == 'processing' %}
+                                <span class="status-badge bg-yellow-100 text-yellow-800">
+                                    <i class="fas fa-cog"></i>
+                                    قيد المعالجة
+                                </span>
+                                {% elif status == 'confirmed' %}
+                                <span class="status-badge bg-indigo-100 text-indigo-800">
+                                    <i class="fas fa-thumbs-up"></i>
+                                    تم التأكيد
+                                </span>
+                                {% elif status == 'received' %}
+                                <span class="status-badge bg-purple-100 text-purple-800">
+                                    <i class="fas fa-inbox"></i>
+                                    تم الاستلام
+                                </span>
+                                {% elif status == 'returned' %}
+                                <span class="status-badge bg-orange-100 text-orange-800">
+                                    <i class="fas fa-undo"></i>
+                                    مرتجع
+                                </span>
+                                {% elif status == 'cancelled' %}
+                                <span class="status-badge bg-red-100 text-red-800">
+                                    <i class="fas fa-times-circle"></i>
+                                    ملغي
+                                </span>
+                                {% else %}
+                                <span class="status-badge bg-gray-100 text-gray-800">
+                                    <i class="fas fa-question-circle"></i>
+                                    {{ status }}
+                                </span>
+                                {% endif %}
+                            </td>
+                            
+                            <!-- Status Change Dropdown -->
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <select onchange="updateOrderStatus('{{ order[0] }}', this.value)" class="bg-white border border-gray-200 rounded-lg px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm">
+                                    <option value="">تغيير الحالة</option>
+                                    <option value="received" {% if order[5] == 'received' %}disabled{% endif %}>🔵 تم الاستلام</option>
+                                    <option value="confirmed" {% if order[5] == 'confirmed' %}disabled{% endif %}>👍 تم التأكيد</option>
+                                    <option value="processing" {% if order[5] == 'processing' %}disabled{% endif %}>⚙️ قيد المعالجة</option>
+                                    <option value="shipped" {% if order[5] == 'shipped' %}disabled{% endif %}>🚚 تم الشحن</option>
+                                    <option value="delivered" {% if order[5] == 'delivered' %}disabled{% endif %}>✅ تم التسليم</option>
+                                    <option value="returned" {% if order[5] == 'returned' %}disabled{% endif %}>↩️ مرتجع</option>
+                                    <option value="cancelled" {% if order[5] == 'cancelled' %}disabled{% endif %}>❌ ملغي</option>
+                                </select>
+                            </td>
+                            
+                            <!-- Modern Action Buttons -->
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center space-x-2">
+                                    {% if order[4] > 0 %}
+                                    <button onclick="payRemaining('{{ order[0] }}', {{ order[4] }})" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg text-xs font-medium transition-all hover:scale-105">
+                                        <i class="fas fa-credit-card mr-1"></i>
+                                        تسديد
+                                    </button>
+                                    {% endif %}
+                                    
+                                    <button onclick="deleteOrder('{{ order[0] }}')" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-xs font-medium transition-all hover:scale-105">
+                                        <i class="fas fa-trash mr-1"></i>
+                                        حذف
+                                    </button>
+                                    
+                                    <a href="/print-invoice/{{ order[0] }}" target="_blank" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-xs font-medium transition-all hover:scale-105">
+                                        <i class="fas fa-print mr-1"></i>
+                                        طباعة
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Settings and Additional Actions -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-8">
+            
+            <a href="/invoice-settings" class="glass-card rounded-2xl p-6 text-white hover:scale-105 transition-all duration-300" style="background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);">
+                <div class="flex items-center">
+                    <div class="text-3xl mr-4">
+                        <i class="fas fa-cog text-orange-600"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-orange-900">إعدادات الفواتير</h3>
+                        <p class="text-orange-700 text-sm">تخصيص شكل ومحتوى الفواتير</p>
+                    </div>
+                </div>
+            </a>
+            
+            <a href="/users" class="glass-card rounded-2xl p-6 text-white hover:scale-105 transition-all duration-300" style="background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%);">
+                <div class="flex items-center">
+                    <div class="text-3xl mr-4">
+                        <i class="fas fa-user-shield text-purple-600"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-purple-900">إدارة المستخدمين</h3>
+                        <p class="text-purple-700 text-sm">إدارة صلاحيات المستخدمين</p>
+                    </div>
+                </div>
+            </a>
+            
+            <a href="/system-settings" class="glass-card rounded-2xl p-6 text-white hover:scale-105 transition-all duration-300" style="background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);">
+                <div class="flex items-center">
+                    <div class="text-3xl mr-4">
+                        <i class="fas fa-tools text-teal-600"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-teal-900">إعدادات النظام</h3>
+                        <p class="text-teal-700 text-sm">إعدادات متقدمة وصيانة النظام</p>
+                    </div>
+                </div>
+            </a>
+            
+            <a href="/google-sheets-settings" class="glass-card rounded-2xl p-6 text-white hover:scale-105 transition-all duration-300" style="background: linear-gradient(135deg, #4285f4 0%, #34a853 100%);">
+                <div class="flex items-center">
+                    <div class="text-3xl mr-4">
+                        <i class="fab fa-google text-white"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-white">Google Sheets</h3>
+                        <p class="text-white/80 text-sm">ربط ومزامنة البيانات</p>
+                    </div>
+                </div>
+            </a>
+
+            <a href="/daily-closure" class="glass-card rounded-2xl p-6 text-white hover:scale-105 transition-all duration-300" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+                <div class="flex items-center">
+                    <div class="text-3xl mr-4">
+                        <i class="fas fa-calculator text-white"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-white">الإغلاق اليومي</h3>
+                        <p class="text-white/80 text-sm">المطابقة المالية اليومية</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+        
+    </div>
+    
+    <!-- Customer Details Modal -->
+    <div id="customerDetailsModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 backdrop-blur-sm">
+        <div class="glass-card rounded-3xl p-8 m-4 w-full max-w-2xl">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-white">تفاصيل العميل</h3>
+                <button onclick="closeCustomerDetailsModal()" class="text-white/60 hover:text-white text-2xl">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="customerDetailsContent" class="text-white">
+                <!-- Customer details will be loaded here -->
+            </div>
+            <div class="flex justify-end mt-6">
+                <button onclick="closeCustomerDetailsModal()" class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-xl font-medium transition-colors">
+                    إغلاق
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Modal (Enhanced with amount input) -->
+    <div id="paymentModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 backdrop-blur-sm">
+        <div class="glass-card rounded-3xl p-8 m-4 w-full max-w-md">
+            <h3 class="text-2xl font-bold text-white mb-6">تسديد المبلغ المتبقي</h3>
+            <div id="paymentInfo" class="text-white mb-6"></div>
+            
+            <!-- Amount Input Section -->
+            <div class="mb-6">
+                <label class="block text-white text-sm font-medium mb-2">المبلغ المراد تسديده:</label>
+                <div class="relative">
+                    <input type="number" id="paymentAmount" step="0.01" min="0" 
+                           class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                           placeholder="0.00">
+                    <span class="absolute left-3 top-1/2 transform -translate-y-1/2 text-white/60">$</span>
+                </div>
+                <div class="flex gap-2 mt-2">
+                    <button onclick="setFullAmount()" class="text-xs bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded-lg transition-colors">
+                        المبلغ كاملاً
+                    </button>
+                    <button onclick="setHalfAmount()" class="text-xs bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded-lg transition-colors">
+                        نصف المبلغ
+                    </button>
+                    <button onclick="setQuarterAmount()" class="text-xs bg-purple-500 hover:bg-purple-600 text-white px-3 py-1 rounded-lg transition-colors">
+                        ربع المبلغ
+                    </button>
+                </div>
+            </div>
+            
+            <div class="flex space-x-4">
+                <button onclick="confirmPayment()" class="btn-gradient text-white px-6 py-3 rounded-xl font-medium flex-1 hover:scale-105 transition-all">
+                    تأكيد التسديد
+                </button>
+                <button onclick="closePaymentModal()" class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-xl font-medium flex-1 transition-colors">
+                    إلغاء
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentOrderId = null;
+        let currentAmount = 0;
+        let statusChart = null;
+        
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            updateClock();
+            setInterval(updateClock, 1000);
+            loadStatusStats();
+            initializeCharts();
+        });
+        
+        // Update clock
+        function updateClock() {
+            const now = new Date();
+            const timeString = now.toLocaleString('ar-EG', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            document.getElementById('current-time').textContent = timeString;
+        }
+        
+        // Enhanced Interactive Charts
+        function initializeCharts() {
+            const ctx = document.getElementById('statusChart').getContext('2d');
+            
+            statusChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['تم الاستلام', 'تم التأكيد', 'قيد المعالجة', 'تم الشحن', 'تم التسليم', 'مرتجع', 'ملغي'],
+                    datasets: [{
+                        data: [0, 0, 0, 0, 0, 0, 0],
+                        backgroundColor: [
+                            '#8B5CF6', // purple for received
+                            '#6366F1', // indigo for confirmed  
+                            '#F59E0B', // yellow for processing
+                            '#3B82F6', // blue for shipped
+                            '#10B981', // green for delivered
+                            '#F97316', // orange for returned
+                            '#EF4444'  // red for cancelled
+                        ],
+                        borderWidth: 3,
+                        borderColor: '#ffffff',
+                        cutout: '65%',
+                        hoverOffset: 15,
+                        hoverBorderWidth: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    },
+                    animation: {
+                        animateRotate: true,
+                        animateScale: true,
+                        duration: 1200,
+                        easing: 'easeInOutQuart'
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                usePointStyle: true,
+                                pointStyle: 'circle',
+                                padding: 25,
+                                font: {
+                                    family: 'Inter',
+                                    size: 13,
+                                    weight: '500'
+                                },
+                                color: '#374151',
+                                generateLabels: function(chart) {
+                                    const data = chart.data;
+                                    if (data.labels.length && data.datasets.length) {
+                                        return data.labels.map((label, i) => {
+                                            const dataset = data.datasets[0];
+                                            const value = dataset.data[i];
+                                            const total = dataset.data.reduce((a, b) => a + b, 0);
+                                            const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
+                                            
+                                            return {
+                                                text: `${label} (${percentage}%)`,
+                                                fillStyle: dataset.backgroundColor[i],
+                                                strokeStyle: dataset.borderColor,
+                                                lineWidth: dataset.borderWidth,
+                                                hidden: false,
+                                                index: i
+                                            };
+                                        });
+                                    }
+                                    return [];
+                                }
+                            }
+                        },
+                        tooltip: {
+                            enabled: true,
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            titleColor: '#ffffff',
+                            bodyColor: '#ffffff',
+                            borderColor: 'rgba(255, 255, 255, 0.2)',
+                            borderWidth: 1,
+                            cornerRadius: 12,
+                            displayColors: true,
+                            padding: 12,
+                            titleFont: {
+                                family: 'Inter',
+                                size: 14,
+                                weight: '600'
+                            },
+                            bodyFont: {
+                                family: 'Inter',
+                                size: 13,
+                                weight: '500'
+                            },
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.parsed;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
+                                    return `${label}: ${value} طلب (${percentage}%)`;
+                                }
+                            }
+                        }
+                    },
+                    onHover: (event, activeElements) => {
+                        event.native.target.style.cursor = activeElements.length > 0 ? 'pointer' : 'default';
+                    },
+                    onClick: (event, activeElements) => {
+                        if (activeElements.length > 0) {
+                            const index = activeElements[0].index;
+                            const statusMap = ['received', 'confirmed', 'processing', 'shipped', 'delivered', 'returned', 'cancelled'];
+                            const selectedStatus = statusMap[index];
+                            
+                            // Filter table by selected status
+                            if (selectedStatus) {
+                                document.getElementById('statusFilter').value = selectedStatus;
+                                filterOrdersByStatus();
+                                showNotification(`تم فلترة الطلبات حسب: ${statusChart.data.labels[index]}`, 'info');
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Add chart resize functionality
+            addChartResizeControls();
+        }
+        
+        // Chart Resize Controls
+        function addChartResizeControls() {
+            const chartContainer = document.querySelector('.chart-container');
+            if (!chartContainer) return;
+            
+            const resizeControls = document.createElement('div');
+            resizeControls.className = 'chart-resize-controls';
+            resizeControls.style.cssText = `
+                position: absolute;
+                top: 16px;
+                left: 16px;
+                display: flex;
+                gap: 8px;
+                z-index: 10;
+            `;
+            
+            const sizes = [
+                { label: 'S', height: '200px', icon: 'fa-compress' },
+                { label: 'M', height: '320px', icon: 'fa-expand-arrows-alt' },
+                { label: 'L', height: '400px', icon: 'fa-expand' }
+            ];
+            
+            sizes.forEach(size => {
+                const btn = document.createElement('button');
+                btn.innerHTML = `<i class="fas ${size.icon}"></i>`;
+                btn.className = 'icon-btn chart-size-btn';
+                btn.title = `حجم ${size.label}`;
+                btn.onclick = () => resizeChart(size.height);
+                resizeControls.appendChild(btn);
+            });
+            
+            chartContainer.style.position = 'relative';
+            chartContainer.appendChild(resizeControls);
+        }
+        
+        // Resize Chart Function
+        function resizeChart(height) {
+            const chartElement = document.getElementById('statusChart').parentElement;
+            if (chartElement) {
+                chartElement.style.height = height;
+                chartElement.style.transition = 'height 0.3s ease';
+                if (statusChart) {
+                    setTimeout(() => statusChart.resize(), 100);
+                }
+                showNotification('تم تغيير حجم الرسم البياني', 'success');
+            }
+        }
+        
+        // Toggle Chart Type Function
+        function toggleChartType() {
+            if (!statusChart) return;
+            
+            const currentType = statusChart.config.type;
+            const newType = currentType === 'doughnut' ? 'bar' : 'doughnut';
+            
+            // Update chart type
+            statusChart.config.type = newType;
+            
+            // Adjust chart options based on type
+            if (newType === 'bar') {
+                statusChart.config.options.plugins.legend.position = 'top';
+                statusChart.config.data.datasets[0].cutout = undefined;
+                statusChart.config.data.datasets[0].backgroundColor = [
+                    '#8B5CF6', '#6366F1', '#F59E0B', '#3B82F6', '#10B981', '#F97316', '#EF4444'
+                ];
+            } else {
+                statusChart.config.options.plugins.legend.position = 'bottom';
+                statusChart.config.data.datasets[0].cutout = '65%';
+            }
+            
+            // Update chart
+            statusChart.update('active');
+            
+            // Update button icon
+            const toggleBtn = document.querySelector('[onclick="toggleChartType()"]');
+            if (toggleBtn) {
+                const icon = toggleBtn.querySelector('i');
+                if (icon) {
+                    icon.className = newType === 'doughnut' ? 'fas fa-chart-pie' : 'fas fa-chart-bar';
+                }
+            }
+            
+            showNotification(`تم تغيير نوع الرسم البياني إلى ${newType === 'doughnut' ? 'دائري' : 'أعمدة'}`, 'success');
+        }
+        
+        // Load status statistics
+        async function loadStatusStats() {
+            try {
+                const response = await fetch('/api/orders/status-stats');
+                const result = await response.json();
+                
+                if (result.success && statusChart) {
+                    const stats = result.stats;
+                    const labels = stats.map(stat => stat.name);
+                    const data = stats.map(stat => stat.count);
+                    
+                    statusChart.data.labels = labels;
+                    statusChart.data.datasets[0].data = data;
+                    statusChart.update();
+                }
+            } catch (error) {
+                console.error('Error loading status stats:', error);
+            }
+        }
+        
+        // Refresh status statistics
+        function refreshStatusStats() {
+            loadStatusStats();
+            showNotification('تم تحديث إحصائيات الحالات', 'success');
+        }
+        
+        // Update order status
+        async function updateOrderStatus(orderId, newStatus) {
+            if (!newStatus) return;
+            
+            const notes = prompt(`تغيير حالة الطلب ${orderId} إلى "${getStatusName(newStatus)}".\n\nملاحظات (اختيارية):`);
+            if (notes === null) return;
+            
+            try {
+                showNotification(`جاري تحديث حالة الطلب ${orderId}...`, 'info');
+                
+                const formData = new FormData();
+                formData.append('new_status', newStatus);
+                formData.append('notes', notes || '');
+                formData.append('changed_by', 'المدير');
+                
+                const response = await fetch(`/api/orders/${orderId}/status`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showNotification(result.message, 'success');
+                    
+                    setTimeout(() => {
+                        location.reload();
+                    }, 2000);
+                } else {
+                    showNotification(result.message || 'خطأ في تحديث الحالة', 'error');
+                }
+                
+            } catch (error) {
+                console.error('Status update error:', error);
+                showNotification('خطأ في تحديث حالة الطلب', 'error');
+            }
+        }
+        
+        // Get status name in Arabic
+        function getStatusName(status) {
+            const statusNames = {
+                'received': 'تم الاستلام',
+                'confirmed': 'تم التأكيد',
+                'processing': 'قيد المعالجة',
+                'shipped': 'تم الشحن',
+                'delivered': 'تم التسليم',
+                'returned': 'مرتجع',
+                'cancelled': 'ملغي'
+            };
+            return statusNames[status] || status;
+        }
+        
+        // Filter orders by status
+        function filterOrdersByStatus() {
+            const selectedStatus = document.getElementById('statusFilter').value;
+            const tableRows = document.querySelectorAll('tbody tr');
+            
+            let visibleCount = 0;
+            
+            tableRows.forEach(row => {
+                if (!selectedStatus) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    const statusCell = row.cells[5];
+                    if (statusCell) {
+                        const statusSpan = statusCell.querySelector('span');
+                        if (statusSpan) {
+                            const statusText = getStatusTextFromSpan(statusSpan);
+                            if (statusText === selectedStatus) {
+                                row.style.display = '';
+                                visibleCount++;
+                            } else {
+                                row.style.display = 'none';
+                            }
+                        }
+                    }
+                }
+            });
+            
+            if (visibleCount === 0 && selectedStatus) {
+                showNotification(`لا توجد طلبات بحالة "${getStatusName(selectedStatus)}"`, 'info');
+            }
+        }
+        
+        // Get status text from span element
+        function getStatusTextFromSpan(span) {
+            const classList = span.classList;
+            
+            if (classList.contains('bg-green-100')) return 'delivered';
+            if (classList.contains('bg-blue-100')) return 'shipped';
+            if (classList.contains('bg-yellow-100')) return 'processing';
+            if (classList.contains('bg-indigo-100')) return 'confirmed';
+            if (classList.contains('bg-purple-100')) return 'received';
+            if (classList.contains('bg-orange-100')) return 'returned';
+            if (classList.contains('bg-red-100')) return 'cancelled';
+            
+            return '';
+        }
+        
+        // Refresh orders table
+        function refreshOrdersTable() {
+            location.reload();
+        }
+        
+        // Payment functions (Enhanced with amount selection)
+        function payRemaining(orderId, amount) {
+            currentOrderId = orderId;
+            currentAmount = amount;
+
+            document.getElementById('paymentInfo').innerHTML = `
+                <p><strong>رقم الطلب:</strong> ${orderId}</p>
+                <p><strong>المبلغ المتبقي:</strong> $${amount.toFixed(2)}</p>
+                <p class="text-yellow-300 mt-2">اختر المبلغ المراد تسديده:</p>
+            `;
+
+            // Set default amount to full amount
+            document.getElementById('paymentAmount').value = amount.toFixed(2);
+            document.getElementById('paymentAmount').max = amount;
+
+            document.getElementById('paymentModal').classList.remove('hidden');
+            document.getElementById('paymentModal').classList.add('flex');
+        }
+
+        // Amount selection functions
+        function setFullAmount() {
+            document.getElementById('paymentAmount').value = currentAmount.toFixed(2);
+        }
+
+        function setHalfAmount() {
+            document.getElementById('paymentAmount').value = (currentAmount / 2).toFixed(2);
+        }
+
+        function setQuarterAmount() {
+            document.getElementById('paymentAmount').value = (currentAmount / 4).toFixed(2);
+        }
+        
+        function closePaymentModal() {
+            document.getElementById('paymentModal').classList.add('hidden');
+            document.getElementById('paymentModal').classList.remove('flex');
+            currentOrderId = null;
+            currentAmount = 0;
+        }
+        
+        async function confirmPayment() {
+            if (!currentOrderId) return;
+
+            // Get the amount from input field
+            const paymentAmountInput = document.getElementById('paymentAmount');
+            const paymentAmount = parseFloat(paymentAmountInput.value);
+
+            // Validate amount
+            if (!paymentAmount || paymentAmount <= 0) {
+                showNotification('يرجى إدخال مبلغ صحيح', 'error');
+                return;
+            }
+
+            if (paymentAmount > currentAmount) {
+                showNotification(`المبلغ لا يمكن أن يكون أكبر من المبلغ المتبقي ($${currentAmount.toFixed(2)})`, 'error');
+                return;
+            }
+
+            try {
+                showNotification('جاري معالجة الدفع...', 'info');
+
+                const response = await fetch(`/pay-remaining/${currentOrderId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        amount: paymentAmount
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showNotification(result.message, 'success');
+                    closePaymentModal();
+                    setTimeout(() => location.reload(), 2000);
+                } else {
+                    showNotification(result.message, 'error');
+                }
+
+            } catch (error) {
+                console.error('Payment error:', error);
+                showNotification('خطأ في معالجة الدفع', 'error');
+            }
+        }
+        
+        // Delete order function
+        async function deleteOrder(orderId) {
+            if (!confirm('هل أنت متأكد من حذف هذا الطلب؟\n\nسيتم حذف جميع البيانات المرتبطة بهذا الطلب نهائياً.')) {
+                return;
+            }
+            
+            try {
+                showNotification('جاري حذف الطلب...', 'info');
+                
+                const response = await fetch(`/delete-order/${orderId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showNotification(result.message, 'success');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    showNotification(result.message, 'error');
+                }
+                
+            } catch (error) {
+                console.error('Error deleting order:', error);
+                showNotification('خطأ في حذف الطلب', 'error');
+            }
+        }
+        
+        // Show notification
+        function showNotification(message, type) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 4000);
+        }
+        
+        // Dark Mode Toggle Functions
+        function toggleTheme() {
+            const body = document.body;
+            const themeIcon = document.getElementById('theme-icon');
+            const themeText = document.getElementById('theme-text');
+            const themeToggle = document.querySelector('.theme-toggle');
+            
+            // Add rotation animation
+            themeToggle.classList.add('rotating');
+            
+            setTimeout(() => {
+                if (body.getAttribute('data-theme') === 'dark') {
+                    // Switch to light mode
+                    body.removeAttribute('data-theme');
+                    themeIcon.className = 'fas fa-moon';
+                    themeText.textContent = 'الوضع الليلي';
+                    localStorage.setItem('theme', 'light');
+                    showNotification('تم التبديل للوضع النهاري', 'success');
+                } else {
+                    // Switch to dark mode
+                    body.setAttribute('data-theme', 'dark');
+                    themeIcon.className = 'fas fa-sun';
+                    themeText.textContent = 'الوضع النهاري';
+                    localStorage.setItem('theme', 'dark');
+                    showNotification('تم التبديل للوضع الليلي', 'success');
+                }
+                
+                themeToggle.classList.remove('rotating');
+            }, 150);
+        }
+        
+        // Initialize theme from localStorage (default to dark mode)
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            const body = document.body;
+            const themeIcon = document.getElementById('theme-icon');
+            const themeText = document.getElementById('theme-text');
+            
+            // Default to dark mode if no preference is saved
+            const theme = savedTheme || 'dark';
+            
+            if (theme === 'dark') {
+                body.setAttribute('data-theme', 'dark');
+                themeIcon.className = 'fas fa-sun';
+                themeText.textContent = 'الوضع النهاري';
+            } else {
+                body.removeAttribute('data-theme');
+                themeIcon.className = 'fas fa-moon';
+                themeText.textContent = 'الوضع الليلي';
+            }
+        }
+        
+        // Initialize theme on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            initTheme();
+        });
+        
+        // Customer Details Functions
+        async function showCustomerDetails() {
+            try {
+                // Get top customer data
+                const response = await fetch('/api/customers/top');
+                const result = await response.json();
+                
+                if (result.success && result.customer) {
+                    const customer = result.customer;
+                    
+                    document.getElementById('customerDetailsContent').innerHTML = `
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="space-y-4">
+                                <div class="flex items-center space-x-4">
+                                    <div class="customer-avatar w-16 h-16 rounded-full flex items-center justify-center text-2xl font-bold">
+                                        ${customer.name.substring(0, 2).toUpperCase()}
+                                    </div>
+                                    <div>
+                                        <h4 class="text-xl font-bold">${customer.name}</h4>
+                                        <p class="text-white/70">${customer.phone || 'لا يوجد رقم هاتف'}</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="bg-white/10 rounded-xl p-4">
+                                    <h5 class="font-semibold mb-2">معلومات الاتصال</h5>
+                                    <p><strong>الهاتف:</strong> ${customer.phone || 'غير محدد'}</p>
+                                    <p><strong>العنوان:</strong> ${customer.address || 'غير محدد'}</p>
+                                    <p><strong>البريد الإلكتروني:</strong> ${customer.email || 'غير محدد'}</p>
+                                </div>
+                            </div>
+                            
+                            <div class="space-y-4">
+                                <div class="bg-white/10 rounded-xl p-4">
+                                    <h5 class="font-semibold mb-2">إحصائيات الطلبات</h5>
+                                    <p><strong>إجمالي الطلبات:</strong> ${customer.total_orders || 0}</p>
+                                    <p><strong>إجمالي المشتريات:</strong> $${(customer.total_spent || 0).toFixed(2)}</p>
+                                    <p><strong>متوسط قيمة الطلب:</strong> $${customer.total_orders > 0 ? (customer.total_spent / customer.total_orders).toFixed(2) : '0.00'}</p>
+                                </div>
+                                
+                                <div class="bg-white/10 rounded-xl p-4">
+                                    <h5 class="font-semibold mb-2">آخر نشاط</h5>
+                                    <p><strong>تاريخ آخر طلب:</strong> ${customer.last_order_date || 'لا يوجد'}</p>
+                                    <p><strong>حالة العميل:</strong> ${customer.total_spent > 1000 ? 'عميل مميز' : customer.total_spent > 500 ? 'عميل جيد' : 'عميل جديد'}</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-6 bg-white/10 rounded-xl p-4">
+                            <h5 class="font-semibold mb-2">الطلبات الأخيرة</h5>
+                            <div id="recentCustomerOrders" class="space-y-2">
+                                <p class="text-white/70">جاري تحميل الطلبات...</p>
+                            </div>
+                        </div>
+                    `;
+                    
+                    // Load recent orders for this customer
+                    loadCustomerRecentOrders(customer.name);
+                    
+                    // Show modal
+                    document.getElementById('customerDetailsModal').classList.remove('hidden');
+                    document.getElementById('customerDetailsModal').classList.add('flex');
+                } else {
+                    showNotification('لا توجد بيانات للعميل', 'error');
+                }
+            } catch (error) {
+                console.error('Error loading customer details:', error);
+                showNotification('خطأ في تحميل تفاصيل العميل', 'error');
+            }
+        }
+
+        async function loadCustomerRecentOrders(customerName) {
+            try {
+                const response = await fetch(`/api/customers/${encodeURIComponent(customerName)}/orders`);
+                const result = await response.json();
+                
+                if (result.success && result.orders) {
+                    const ordersHtml = result.orders.map(order => `
+                        <div class="flex justify-between items-center bg-white/5 rounded-lg p-3">
+                            <div>
+                                <span class="font-medium">${order.order_id}</span>
+                                <span class="text-white/70 text-sm ml-2">${order.created_at}</span>
+                            </div>
+                            <div class="text-right">
+                                <span class="font-bold">$${order.total_cost}</span>
+                                <span class="status-badge bg-${getStatusColor(order.status)}-100 text-${getStatusColor(order.status)}-800 text-xs ml-2">
+                                    ${getStatusName(order.status)}
+                                </span>
+                            </div>
+                        </div>
+                    `).join('');
+                    
+                    document.getElementById('recentCustomerOrders').innerHTML = ordersHtml || '<p class="text-white/70">لا توجد طلبات</p>';
+                } else {
+                    document.getElementById('recentCustomerOrders').innerHTML = '<p class="text-white/70">لا توجد طلبات</p>';
+                }
+            } catch (error) {
+                console.error('Error loading customer orders:', error);
+                document.getElementById('recentCustomerOrders').innerHTML = '<p class="text-white/70">خطأ في تحميل الطلبات</p>';
+            }
+        }
+
+        function getStatusColor(status) {
+            const statusColors = {
+                'received': 'purple',
+                'confirmed': 'indigo',
+                'processing': 'yellow',
+                'shipped': 'blue',
+                'delivered': 'green',
+                'returned': 'orange',
+                'cancelled': 'red'
+            };
+            return statusColors[status] || 'gray';
+        }
+
+        function closeCustomerDetailsModal() {
+            document.getElementById('customerDetailsModal').classList.add('hidden');
+            document.getElementById('customerDetailsModal').classList.remove('flex');
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('paymentModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closePaymentModal();
+            }
+        });
+
+        document.getElementById('customerDetailsModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeCustomerDetailsModal();
+            }
+        });
+        
+    </script>
+</body>
+</html>
+

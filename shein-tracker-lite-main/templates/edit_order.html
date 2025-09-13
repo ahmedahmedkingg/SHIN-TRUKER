@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تعديل الطلب - نظام شين تريكر</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100">
+    <div class="min-h-screen">
+        <!-- Header -->
+        <header class="bg-white shadow-sm border-b">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center py-4">
+                    <div class="flex items-center">
+                        <i class="fas fa-edit text-blue-600 text-2xl mr-3"></i>
+                        <h1 class="text-2xl font-bold text-gray-900">تعديل الطلب</h1>
+                    </div>
+                    <div class="flex space-x-4 space-x-reverse">
+                        <a href="/" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition duration-200">
+                            <i class="fas fa-home mr-2"></i>الرئيسية
+                        </a>
+                        <a href="/invoices" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition duration-200">
+                            <i class="fas fa-file-invoice mr-2"></i>الفواتير
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="max-w-4xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <div class="mb-6">
+                    <h2 class="text-xl font-semibold text-gray-900 mb-2">تعديل بيانات الطلب</h2>
+                    <p class="text-gray-600">قم بتعديل بيانات الطلب حسب الحاجة</p>
+                </div>
+
+                <!-- Loading State -->
+                <div id="loadingState" class="text-center py-8">
+                    <i class="fas fa-spinner fa-spin text-3xl text-blue-600 mb-4"></i>
+                    <p class="text-gray-600">جاري تحميل بيانات الطلب...</p>
+                </div>
+
+                <!-- Error State -->
+                <div id="errorState" class="hidden text-center py-8">
+                    <i class="fas fa-exclamation-triangle text-3xl text-red-600 mb-4"></i>
+                    <p class="text-red-600 mb-4">خطأ في تحميل بيانات الطلب</p>
+                    <button onclick="loadOrderData()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg">
+                        <i class="fas fa-refresh mr-2"></i>إعادة المحاولة
+                    </button>
+                </div>
+
+                <!-- Edit Form -->
+                <form id="editOrderForm" class="hidden space-y-6">
+                    <!-- Order ID -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">رقم الطلب</label>
+                        <input type="text" id="orderId" readonly class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-600">
+                    </div>
+
+                    <!-- Customer Info -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">اسم العميل *</label>
+                            <input type="text" id="customerName" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">رقم الهاتف *</label>
+                            <input type="tel" id="phoneNumber" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">المدينة</label>
+                        <input type="text" id="city" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+
+                    <!-- Financial Info -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">إجمالي الطلب (USD) *</label>
+                            <input type="number" id="totalCost" step="0.01" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">المدفوع (USD) *</label>
+                            <input type="number" id="downPayment" step="0.01" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">المتبقي (USD)</label>
+                            <input type="number" id="remainingAmount" readonly class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-600">
+                        </div>
+                    </div>
+
+                    <!-- Status -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">حالة الطلب</label>
+                        <select id="status" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            <option value="جديد">جديد</option>
+                            <option value="تم الدفع جزئياً ⚠️">تم الدفع جزئياً</option>
+                            <option value="تم الدفع بالكامل ✅">تم الدفع بالكامل</option>
+                            <option value="ملغي">ملغي</option>
+                        </select>
+                    </div>
+
+                    <!-- Notes -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">ملاحظات</label>
+                        <textarea id="notes" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"></textarea>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex justify-end space-x-4 space-x-reverse pt-6 border-t">
+                        <button type="button" onclick="cancelEdit()" class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-2 rounded-lg transition duration-200">
+                            <i class="fas fa-times mr-2"></i>إلغاء
+                        </button>
+                        <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-lg transition duration-200">
+                            <i class="fas fa-save mr-2"></i>حفظ التعديلات
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let currentOrderId = null;
+
+        // Load order data on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            currentOrderId = new URLSearchParams(window.location.search).get('id');
+            if (currentOrderId) {
+                loadOrderData();
+            } else {
+                showError('رقم الطلب غير محدد');
+            }
+        });
+
+        // Load order data
+        async function loadOrderData() {
+            try {
+                showLoading();
+                
+                const response = await fetch(`/api/order/${currentOrderId}`);
+                if (!response.ok) {
+                    throw new Error('فشل في تحميل بيانات الطلب');
+                }
+                
+                const order = await response.json();
+                populateForm(order);
+                showForm();
+                
+            } catch (error) {
+                console.error('Error loading order:', error);
+                showError(error.message);
+            }
+        }
+
+        // Populate form with order data
+        function populateForm(order) {
+            document.getElementById('orderId').value = order.order_id;
+            document.getElementById('customerName').value = order.customer_name;
+            document.getElementById('phoneNumber').value = order.phone_number;
+            document.getElementById('city').value = order.city || '';
+            document.getElementById('totalCost').value = order.total_cost;
+            document.getElementById('downPayment').value = order.down_payment;
+            document.getElementById('remainingAmount').value = order.remaining_amount;
+            document.getElementById('status').value = order.status;
+            document.getElementById('notes').value = order.notes || '';
+            
+            // Calculate remaining amount
+            calculateRemaining();
+        }
+
+        // Calculate remaining amount
+        function calculateRemaining() {
+            const total = parseFloat(document.getElementById('totalCost').value) || 0;
+            const paid = parseFloat(document.getElementById('downPayment').value) || 0;
+            const remaining = total - paid;
+            document.getElementById('remainingAmount').value = remaining.toFixed(2);
+        }
+
+        // Event listeners for calculation
+        document.getElementById('totalCost').addEventListener('input', calculateRemaining);
+        document.getElementById('downPayment').addEventListener('input', calculateRemaining);
+
+        // Form submission
+        document.getElementById('editOrderForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            try {
+                const formData = {
+                    customer_name: document.getElementById('customerName').value,
+                    phone_number: document.getElementById('phoneNumber').value,
+                    city: document.getElementById('city').value,
+                    total_cost: parseFloat(document.getElementById('totalCost').value),
+                    down_payment: parseFloat(document.getElementById('downPayment').value),
+                    remaining_amount: parseFloat(document.getElementById('remainingAmount').value),
+                    status: document.getElementById('status').value,
+                    notes: document.getElementById('notes').value
+                };
+
+                const response = await fetch(`/api/order/${currentOrderId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                if (!response.ok) {
+                    throw new Error('فشل في حفظ التعديلات');
+                }
+
+                showNotification('تم حفظ التعديلات بنجاح', 'success');
+                setTimeout(() => {
+                    window.location.href = '/invoices';
+                }, 1500);
+
+            } catch (error) {
+                console.error('Error updating order:', error);
+                showNotification('خطأ في حفظ التعديلات: ' + error.message, 'error');
+            }
+        });
+
+        // Show loading state
+        function showLoading() {
+            document.getElementById('loadingState').classList.remove('hidden');
+            document.getElementById('errorState').classList.add('hidden');
+            document.getElementById('editOrderForm').classList.add('hidden');
+        }
+
+        // Show error state
+        function showError(message) {
+            document.getElementById('loadingState').classList.add('hidden');
+            document.getElementById('errorState').classList.remove('hidden');
+            document.getElementById('editOrderForm').classList.add('hidden');
+            document.querySelector('#errorState p').textContent = message;
+        }
+
+        // Show form
+        function showForm() {
+            document.getElementById('loadingState').classList.add('hidden');
+            document.getElementById('errorState').classList.add('hidden');
+            document.getElementById('editOrderForm').classList.remove('hidden');
+        }
+
+        // Cancel edit
+        function cancelEdit() {
+            if (confirm('هل أنت متأكد من إلغاء التعديلات؟')) {
+                window.location.href = '/invoices';
+            }
+        }
+
+        // Show notification
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 p-4 rounded-lg shadow-lg z-50 ${
+                type === 'success' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'
+            }`;
+            notification.innerHTML = `
+                <div class="flex items-center">
+                    <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'} mr-2"></i>
+                    ${message}
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

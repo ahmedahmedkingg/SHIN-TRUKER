@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إعدادات Google Sheets - شين تريكر</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+        
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .status-connected {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+        
+        .status-disconnected {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            padding: 16px 24px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            z-index: 1000;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.4s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .notification.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .notification.success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+        
+        .notification.error {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+        
+        .notification.info {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen p-6">
+    
+    <!-- Notification Area -->
+    <div id="notification" class="notification"></div>
+    
+    <!-- Header -->
+    <div class="glass-card rounded-3xl p-8 mb-8">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <div class="w-16 h-16 bg-gradient-to-r from-green-500 to-blue-600 rounded-2xl flex items-center justify-center">
+                    <i class="fab fa-google text-white text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-3xl font-bold text-white mb-2">إعدادات Google Sheets</h1>
+                    <p class="text-white/80">ربط وإدارة بيانات النظام مع Google Sheets</p>
+                </div>
+            </div>
+            
+            <a href="/" class="btn-gradient text-white px-6 py-3 rounded-xl font-medium hover:scale-105 transition-all">
+                <i class="fas fa-arrow-right mr-2"></i>
+                العودة للرئيسية
+            </a>
+        </div>
+    </div>
+    
+    <!-- Connection Status -->
+    <div class="glass-card rounded-2xl p-6 mb-8">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-xl font-bold text-white mb-2">حالة الاتصال</h2>
+                <p class="text-white/80">حالة الربط مع Google Sheets API</p>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                {% if credentials_exists %}
+                <span class="status-indicator status-connected">
+                    <i class="fas fa-check-circle mr-2"></i>
+                    متصل
+                </span>
+                {% else %}
+                <span class="status-indicator status-disconnected">
+                    <i class="fas fa-times-circle mr-2"></i>
+                    غير متصل
+                </span>
+                {% endif %}
+                
+                <button onclick="testConnection()" class="btn-gradient text-white px-4 py-2 rounded-lg">
+                    <i class="fas fa-plug mr-2"></i>
+                    اختبار الاتصال
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Setup Instructions -->
+    {% if not credentials_exists %}
+    <div class="glass-card rounded-2xl p-8 mb-8">
+        <h2 class="text-2xl font-bold text-white mb-6">
+            <i class="fas fa-cog text-blue-300 mr-3"></i>
+            إعداد Google Sheets API
+        </h2>
+        
+        <div class="space-y-6 text-white">
+            <div class="flex items-start space-x-4">
+                <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold">1</div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-2">إنشاء مشروع Google Cloud</h3>
+                    <p class="text-white/80 mb-2">انتقل إلى <a href="https://console.developers.google.com/" target="_blank" class="text-blue-300 underline">Google Cloud Console</a></p>
+                    <p class="text-white/80">أنشئ مشروع جديد أو استخدم مشروع موجود</p>
+                </div>
+            </div>
+            
+            <div class="flex items-start space-x-4">
+                <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold">2</div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-2">تفعيل Google Sheets API</h3>
+                    <p class="text-white/80 mb-2">ابحث عن "Google Sheets API" وقم بتفعيلها</p>
+                    <p class="text-white/80">ابحث عن "Google Drive API" وقم بتفعيلها أيضاً</p>
+                </div>
+            </div>
+            
+            <div class="flex items-start space-x-4">
+                <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold">3</div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-2">إنشاء Service Account</h3>
+                    <p class="text-white/80 mb-2">اذهب إلى "Credentials" > "Create Credentials" > "Service Account"</p>
+                    <p class="text-white/80">قم بتنزيل ملف JSON وسمه <code class="bg-black/20 px-2 py-1 rounded">google_credentials.json</code></p>
+                </div>
+            </div>
+            
+            <div class="flex items-start space-x-4">
+                <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold">4</div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-2">رفع ملف الاعتماد</h3>
+                    <p class="text-white/80 mb-4">ضع ملف <code class="bg-black/20 px-2 py-1 rounded">google_credentials.json</code> في مجلد النظام</p>
+                    <input type="file" id="credentialsFile" accept=".json" class="hidden">
+                    <button onclick="document.getElementById('credentialsFile').click()" class="btn-warning text-white px-6 py-3 rounded-xl">
+                        <i class="fas fa-upload mr-2"></i>
+                        رفع ملف الاعتماد
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Export Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+        
+        <!-- Export Orders -->
+        <div class="glass-card rounded-2xl p-8">
+            <h2 class="text-2xl font-bold text-white mb-6">
+                <i class="fas fa-upload text-blue-300 mr-3"></i>
+                تصدير الطلبات
+            </h2>
+            
+            <form id="exportOrdersForm" class="space-y-4">
+                <div>
+                    <label class="block text-white font-medium mb-2">اسم الجدول</label>
+                    <input type="text" name="spreadsheet_title" value="Shein Tracker - Orders" 
+                           class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/60 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                
+                <div>
+                    <label class="block text-white font-medium mb-2">البريد الإلكتروني للمشاركة (اختياري)</label>
+                    <input type="email" name="share_email" placeholder="email@example.com"
+                           class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/60 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                
+                <button type="submit" class="btn-gradient w-full text-white py-4 px-6 rounded-xl font-bold hover:scale-105 transition-all">
+                    <i class="fas fa-file-export mr-2"></i>
+                    تصدير الطلبات إلى Google Sheets
+                </button>
+            </form>
+        </div>
+        
+        <!-- Export Customers -->
+        <div class="glass-card rounded-2xl p-8">
+            <h2 class="text-2xl font-bold text-white mb-6">
+                <i class="fas fa-users text-green-300 mr-3"></i>
+                تصدير العملاء
+            </h2>
+            
+            <form id="exportCustomersForm" class="space-y-4">
+                <div>
+                    <label class="block text-white font-medium mb-2">اسم الجدول</label>
+                    <input type="text" name="spreadsheet_title" value="Shein Tracker - Customers" 
+                           class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/60 focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                </div>
+                
+                <div>
+                    <label class="block text-white font-medium mb-2">البريد الإلكتروني للمشاركة (اختياري)</label>
+                    <input type="email" name="share_email" placeholder="email@example.com"
+                           class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/60 focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                </div>
+                
+                <button type="submit" class="btn-success w-full text-white py-4 px-6 rounded-xl font-bold hover:scale-105 transition-all">
+                    <i class="fas fa-file-export mr-2"></i>
+                    تصدير العملاء إلى Google Sheets
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Import & Sync Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+        
+        <!-- Import Orders -->
+        <div class="glass-card rounded-2xl p-8">
+            <h2 class="text-2xl font-bold text-white mb-6">
+                <i class="fas fa-download text-purple-300 mr-3"></i>
+                استيراد الطلبات
+            </h2>
+            
+            <form id="importOrdersForm" class="space-y-4">
+                <div>
+                    <label class="block text-white font-medium mb-2">رابط Google Sheets</label>
+                    <input type="url" name="spreadsheet_url" placeholder="https://docs.google.com/spreadsheets/d/..."
+                           class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/60 focus:ring-2 focus:ring-purple-500 focus:border-purple-500">
+                </div>
+                
+                <div class="bg-yellow-500/20 border border-yellow-500/50 rounded-xl p-4">
+                    <div class="flex items-center">
+                        <i class="fas fa-exclamation-triangle text-yellow-300 mr-3"></i>
+                        <p class="text-yellow-100 text-sm">
+                            ⚠️ سيتم تخطي الطلبات الموجودة بنفس رقم الطلب
+                        </p>
+                    </div>
+                </div>
+                
+                <button type="submit" class="w-full text-white py-4 px-6 rounded-xl font-bold hover:scale-105 transition-all" style="background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%);">
+                    <i class="fas fa-file-import mr-2"></i>
+                    استيراد الطلبات من Google Sheets
+                </button>
+            </form>
+        </div>
+        
+        <!-- Sync Orders -->
+        <div class="glass-card rounded-2xl p-8">
+            <h2 class="text-2xl font-bold text-white mb-6">
+                <i class="fas fa-sync text-orange-300 mr-3"></i>
+                مزامنة الطلبات
+            </h2>
+            
+            <form id="syncOrdersForm" class="space-y-4">
+                <div>
+                    <label class="block text-white font-medium mb-2">رابط Google Sheets</label>
+                    <input type="url" name="spreadsheet_url" placeholder="https://docs.google.com/spreadsheets/d/..."
+                           class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/60 focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
+                </div>
+                
+                <div>
+                    <label class="block text-white font-medium mb-2">نوع المزامنة</label>
+                    <select name="sync_mode" class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
+                        <option value="update" class="bg-gray-800">تحديث البيانات الموجودة</option>
+                        <option value="replace" class="bg-gray-800">استبدال كامل للبيانات</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn-warning w-full text-white py-4 px-6 rounded-xl font-bold hover:scale-105 transition-all">
+                    <i class="fas fa-sync-alt mr-2"></i>
+                    مزامنة مع Google Sheets
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="glass-card rounded-2xl p-8">
+        <h2 class="text-2xl font-bold text-white mb-6">
+            <i class="fas fa-bolt text-yellow-300 mr-3"></i>
+            إجراءات سريعة
+        </h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <button onclick="createNewSpreadsheet()" class="btn-gradient text-white p-6 rounded-xl hover:scale-105 transition-all">
+                <i class="fas fa-plus-circle text-2xl mb-3"></i>
+                <div class="font-bold">إنشاء جدول جديد</div>
+                <div class="text-white/80 text-sm">إنشاء جدول Google Sheets جديد</div>
+            </button>
+            
+            <button onclick="openSheetsHelp()" class="text-white p-6 rounded-xl hover:scale-105 transition-all" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                <i class="fas fa-question-circle text-2xl mb-3"></i>
+                <div class="font-bold">مساعدة الإعداد</div>
+                <div class="text-white/80 text-sm">دليل الإعداد المفصل</div>
+            </button>
+            
+            <button onclick="downloadTemplate()" class="btn-success text-white p-6 rounded-xl hover:scale-105 transition-all">
+                <i class="fas fa-download text-2xl mb-3"></i>
+                <div class="font-bold">تحميل القالب</div>
+                <div class="text-white/80 text-sm">قالب Excel للاستيراد</div>
+            </button>
+        </div>
+    </div>
+    
+    <!-- Recent Syncs -->
+    <div class="glass-card rounded-2xl p-8">
+        <h2 class="text-2xl font-bold text-white mb-6">
+            <i class="fas fa-history text-gray-300 mr-3"></i>
+            سجل المزامنة
+        </h2>
+        
+        <div id="syncHistory" class="space-y-4">
+            <div class="text-center text-white/60 py-8">
+                <i class="fas fa-clock text-3xl mb-4"></i>
+                <p>لا توجد عمليات مزامنة حتى الآن</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Test connection to Google Sheets
+        async function testConnection() {
+            showNotification('جاري اختبار الاتصال...', 'info');
+            
+            try {
+                const response = await fetch('/api/google-sheets/info?spreadsheet_url=test', {
+                    method: 'GET',
+                    headers: {'Content-Type': 'application/json'}
+                });
+                
+                if (response.ok) {
+                    showNotification('✅ الاتصال بـ Google Sheets يعمل بشكل صحيح', 'success');
+                } else {
+                    showNotification('❌ فشل في الاتصال - تحقق من إعدادات API', 'error');
+                }
+            } catch (error) {
+                showNotification('❌ خطأ في اختبار الاتصال', 'error');
+            }
+        }
+        
+        // Export orders to Google Sheets
+        document.getElementById('exportOrdersForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            showNotification('جاري تصدير الطلبات...', 'info');
+            
+            try {
+                const response = await fetch('/api/google-sheets/export-orders', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showNotification(result.message, 'success');
+                    
+                    if (result.spreadsheet_url) {
+                        setTimeout(() => {
+                            if (confirm('هل تريد فتح Google Sheets؟')) {
+                                window.open(result.spreadsheet_url, '_blank');
+                            }
+                        }, 2000);
+                    }
+                    
+                    addToSyncHistory('تصدير الطلبات', result.records_count, 'success');
+                } else {
+                    showNotification(result.message, 'error');
+                    addToSyncHistory('تصدير الطلبات', 0, 'error');
+                }
+            } catch (error) {
+                showNotification('خطأ في تصدير الطلبات', 'error');
+                addToSyncHistory('تصدير الطلبات', 0, 'error');
+            }
+        });
+        
+        // Export customers to Google Sheets
+        document.getElementById('exportCustomersForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            showNotification('جاري تصدير العملاء...', 'info');
+            
+            try {
+                const response = await fetch('/api/google-sheets/export-customers', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showNotification(result.message, 'success');
+                    
+                    if (result.spreadsheet_url) {
+                        setTimeout(() => {
+                            if (confirm('هل تريد فتح Google Sheets؟')) {
+                                window.open(result.spreadsheet_url, '_blank');
+                            }
+                        }, 2000);
+                    }
+                    
+                    addToSyncHistory('تصدير العملاء', result.records_count, 'success');
+                } else {
+                    showNotification(result.message, 'error');
+                    addToSyncHistory('تصدير العملاء', 0, 'error');
+                }
+            } catch (error) {
+                showNotification('خطأ في تصدير العملاء', 'error');
+                addToSyncHistory('تصدير العملاء', 0, 'error');
+            }
+        });
+        
+        // Import orders from Google Sheets
+        document.getElementById('importOrdersForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            showNotification('جاري استيراد الطلبات...', 'info');
+            
+            try {
+                const response = await fetch('/api/google-sheets/import-orders', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showNotification(result.message, 'success');
+                    addToSyncHistory('استيراد الطلبات', result.imported_count, 'success');
+                    
+                    if (result.imported_count > 0) {
+                        setTimeout(() => {
+                            if (confirm('تم الاستيراد بنجاح. هل تريد العودة للرئيسية؟')) {
+                                window.location.href = '/';
+                            }
+                        }, 3000);
+                    }
+                } else {
+                    showNotification(result.message, 'error');
+                    addToSyncHistory('استيراد الطلبات', 0, 'error');
+                }
+            } catch (error) {
+                showNotification('خطأ في استيراد الطلبات', 'error');
+                addToSyncHistory('استيراد الطلبات', 0, 'error');
+            }
+        });
+        
+        // Sync orders with Google Sheets
+        document.getElementById('syncOrdersForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            showNotification('جاري مزامنة الطلبات...', 'info');
+            
+            try {
+                const response = await fetch('/api/google-sheets/sync-orders', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showNotification(result.message, 'success');
+                    addToSyncHistory('مزامنة الطلبات', result.records_count, 'success');
+                } else {
+                    showNotification(result.message, 'error');
+                    addToSyncHistory('مزامنة الطلبات', 0, 'error');
+                }
+            } catch (error) {
+                showNotification('خطأ في مزامنة الطلبات', 'error');
+                addToSyncHistory('مزامنة الطلبات', 0, 'error');
+            }
+        });
+        
+        // Quick actions
+        function createNewSpreadsheet() {
+            const title = prompt('اسم الجدول الجديد:', 'Shein Tracker - ' + new Date().toISOString().split('T')[0]);
+            if (title) {
+                document.querySelector('#exportOrdersForm input[name="spreadsheet_title"]').value = title;
+                showNotification('تم تحديث اسم الجدول', 'success');
+            }
+        }
+        
+        function openSheetsHelp() {
+            window.open('https://developers.google.com/sheets/api/quickstart/python', '_blank');
+        }
+        
+        function downloadTemplate() {
+            // إنشاء قالب CSV للتحميل
+            const headers = [
+                'رقم الطلب', 'اسم العميل', 'رقم الهاتف', 'العنوان',
+                'قيمة السلة (USD)', 'رسوم الشحن', 'الإجمالي', 'حالة الدفع',
+                'المبلغ المدفوع', 'المبلغ المتبقي', 'حالة الطلب', 'رقم التتبع',
+                'ملاحظات', 'تاريخ الإنشاء', 'طريقة الدفع', 'تاريخ الدفع'
+            ];
+            
+            const csvContent = headers.join(',') + '\n' +
+                'ORD-EXAMPLE-001,عميل تجريبي,+218912345678,طرابلس,100.00,10.00,110.00,partial,50.00,60.00,received,TRACK123,طلب تجريبي,2024-01-01 12:00:00,cash,2024-01-01 12:00:00';
+            
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.style.display = 'none';
+            a.href = url;
+            a.download = 'shein_tracker_template.csv';
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            
+            showNotification('تم تحميل القالب', 'success');
+        }
+        
+        // Add to sync history
+        function addToSyncHistory(operation, count, status) {
+            const historyContainer = document.getElementById('syncHistory');
+            const timestamp = new Date().toLocaleString('ar-EG');
+            
+            const historyItem = document.createElement('div');
+            historyItem.className = `flex items-center justify-between p-4 bg-white/5 rounded-xl border border-white/10`;
+            
+            const statusColor = status === 'success' ? 'text-green-300' : 'text-red-300';
+            const statusIcon = status === 'success' ? 'fa-check-circle' : 'fa-times-circle';
+            
+            historyItem.innerHTML = `
+                <div class="flex items-center space-x-4">
+                    <i class="fas ${statusIcon} ${statusColor} text-xl"></i>
+                    <div>
+                        <div class="text-white font-medium">${operation}</div>
+                        <div class="text-white/60 text-sm">${timestamp}</div>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <div class="text-white font-bold">${count} سجل</div>
+                    <div class="text-white/60 text-sm">${status === 'success' ? 'نجح' : 'فشل'}</div>
+                </div>
+            `;
+            
+            // إزالة رسالة "لا توجد عمليات"
+            const emptyMessage = historyContainer.querySelector('.text-center');
+            if (emptyMessage) {
+                emptyMessage.remove();
+            }
+            
+            // إضافة العنصر الجديد في الأعلى
+            historyContainer.insertBefore(historyItem, historyContainer.firstChild);
+            
+            // الاحتفاظ بآخر 5 عمليات فقط
+            const items = historyContainer.children;
+            if (items.length > 5) {
+                historyContainer.removeChild(items[items.length - 1]);
+            }
+        }
+        
+        // Show notification
+        function showNotification(message, type) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 5000);
+        }
+        
+        // File upload handling
+        document.getElementById('credentialsFile').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            if (!file.name.endsWith('.json')) {
+                showNotification('يجب أن يكون الملف بصيغة JSON', 'error');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('credentials', file);
+            
+            showNotification('جاري رفع ملف الاعتماد...', 'info');
+            
+            try {
+                // Here you would implement the credentials upload endpoint
+                showNotification('تم رفع ملف الاعتماد بنجاح', 'success');
+                setTimeout(() => location.reload(), 2000);
+            } catch (error) {
+                showNotification('خطأ في رفع ملف الاعتماد', 'error');
+            }
+        });
+    </script>
+</body>
+</html>

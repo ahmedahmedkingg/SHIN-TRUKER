@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إعدادات الفواتير</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <!-- Header -->
+    <div class="bg-white shadow-lg border-b-4 border-blue-500">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-6">
+                <div class="flex items-center space-x-4">
+                    <div class="bg-gradient-to-r from-blue-500 to-purple-600 p-3 rounded-xl">
+                        <i class="fas fa-cog text-white text-2xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-3xl font-bold text-gray-900">إعدادات الفواتير</h1>
+                        <p class="text-gray-600">نظام إدارة الطلبات النهائي</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="/" class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 flex items-center space-x-2">
+                        <i class="fas fa-arrow-right"></i>
+                        <span>العودة للرئيسية</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <form id="invoiceSettingsForm" class="space-y-8">
+            <!-- Company Information -->
+            <div class="bg-white rounded-2xl shadow-lg p-8">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                    <i class="fas fa-building mr-3 text-blue-600"></i>
+                    معلومات الشركة
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="companyName" class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-building mr-1"></i>
+                            اسم الشركة *
+                        </label>
+                        <input type="text" id="companyName" name="company_name" required
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                               placeholder="أدخل اسم الشركة"
+                               value="{{ settings.company_name if settings else 'شركتي' }}">
+                    </div>
+                    
+                    <div>
+                        <label for="companyPhone" class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-phone mr-1"></i>
+                            رقم الهاتف *
+                        </label>
+                        <input type="tel" id="companyPhone" name="company_phone" required
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                               placeholder="أدخل رقم الهاتف"
+                               value="{{ settings.company_phone if settings else 'الهاتف' }}">
+                    </div>
+                    
+                    <div>
+                        <label for="companyEmail" class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-envelope mr-1"></i>
+                            البريد الإلكتروني
+                        </label>
+                        <input type="email" id="companyEmail" name="company_email"
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                               placeholder="أدخل البريد الإلكتروني"
+                               value="{{ settings.company_email if settings else 'البريد الإلكتروني' }}">
+                    </div>
+                    
+                    <div>
+                        <label for="companyWebsite" class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-globe mr-1"></i>
+                            الموقع الإلكتروني
+                        </label>
+                        <input type="url" id="companyWebsite" name="company_website"
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                               placeholder="أدخل الموقع الإلكتروني"
+                               value="{{ settings.company_website if settings else '' }}">
+                    </div>
+                </div>
+                
+                <div class="mt-6">
+                    <label for="companyAddress" class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-map-marker-alt mr-1"></i>
+                        عنوان الشركة *
+                    </label>
+                    <textarea id="companyAddress" name="company_address" rows="3" required
+                              class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                              placeholder="أدخل عنوان الشركة">{{ settings.company_address if settings else 'العنوان' }}</textarea>
+                </div>
+            </div>
+
+            <!-- Invoice Settings -->
+            <div class="bg-white rounded-2xl shadow-lg p-8">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                    <i class="fas fa-file-invoice mr-3 text-green-600"></i>
+                    إعدادات الفاتورة
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="invoicePrefix" class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-hashtag mr-1"></i>
+                            بادئة الفاتورة *
+                        </label>
+                        <input type="text" id="invoicePrefix" name="invoice_prefix" required maxlength="10"
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-colors"
+                               placeholder="INV"
+                               value="{{ settings.invoice_prefix if settings else 'INV' }}">
+                        <p class="text-sm text-gray-500 mt-1">الحد الأقصى 10 أحرف</p>
+                    </div>
+                    
+                    <div>
+                        <label for="invoiceNumber" class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-sort-numeric-up mr-1"></i>
+                            رقم الفاتورة التالي
+                        </label>
+                        <input type="number" id="invoiceNumber" name="next_invoice_number" min="1"
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-colors"
+                               placeholder="1"
+                               value="{{ settings.next_invoice_number if settings else 1 }}">
+                    </div>
+                    
+                    <div>
+                        <label for="currency" class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-dollar-sign mr-1"></i>
+                            العملة
+                        </label>
+                        <select id="currency" name="currency"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-colors">
+                            <option value="USD" {{ 'selected' if settings and settings.currency == 'USD' else '' }}>دولار أمريكي (USD)</option>
+                            <option value="LYD" {{ 'selected' if settings and settings.currency == 'LYD' else '' }}>دينار ليبي (LYD)</option>
+                            <option value="EUR" {{ 'selected' if settings and settings.currency == 'EUR' else '' }}>يورو (EUR)</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label for="taxRate" class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-percentage mr-1"></i>
+                            معدل الضريبة (%)
+                        </label>
+                        <input type="number" id="taxRate" name="tax_rate" step="0.01" min="0" max="100"
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-colors"
+                               placeholder="0.00"
+                               value="{{ settings.tax_rate if settings else 0 }}">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Logo Settings -->
+            <div class="bg-white rounded-2xl shadow-lg p-8">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                    <i class="fas fa-image mr-3 text-purple-600"></i>
+                    شعار الشركة
+                </h2>
+                
+                <div class="flex items-center space-x-6">
+                    <div class="flex-shrink-0">
+                        <div id="logoPreview" class="w-32 h-32 border-2 border-gray-300 rounded-lg flex items-center justify-center bg-gray-100">
+                            {% if settings and settings.logo_url %}
+                            <img src="{{ settings.logo_url }}" alt="شعار الشركة" class="max-w-full max-h-full object-contain">
+                            {% else %}
+                            <i class="fas fa-image text-gray-400 text-4xl"></i>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="flex-1">
+                        <label for="logoUpload" class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-upload mr-1"></i>
+                            رفع شعار جديد
+                        </label>
+                        <input type="file" id="logoUpload" name="logo" accept="image/*"
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-colors"
+                               onchange="previewLogo(this)">
+                        <p class="text-sm text-gray-500 mt-1">الصيغ المدعومة: JPG, PNG, GIF. الحد الأقصى: 2MB</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- QR Code Settings -->
+            <div class="bg-white rounded-2xl shadow-lg p-8">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                    <i class="fas fa-qrcode mr-3 text-blue-600"></i>
+                    إعدادات QR Code
+                </h2>
+                
+                <div class="space-y-6">
+                    <div class="flex items-center">
+                        <input type="checkbox" id="enableQR" name="enable_qr" value="1"
+                               class="w-5 h-5 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 focus:ring-2"
+                               {{ 'checked' if settings and settings.enable_qr else '' }}
+                               onchange="toggleQRSettings()">
+                        <label for="enableQR" class="ml-3 text-lg font-medium text-gray-700">
+                            تفعيل QR Code في الفاتورة
+                        </label>
+                    </div>
+                    
+                    <div id="qrSettings" class="{{ 'hidden' if not (settings and settings.enable_qr) else '' }}">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="qrContent" class="block text-sm font-medium text-gray-700 mb-2">
+                                    <i class="fas fa-link mr-1"></i>
+                                    محتوى QR Code *
+                                </label>
+                                <input type="text" id="qrContent" name="qr_content"
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                                       placeholder="https://example.com أو رقم هاتف أو نص"
+                                       value="{{ settings.qr_content if settings else '' }}">
+                                <p class="text-sm text-gray-500 mt-1">يمكن أن يكون رابط، رقم هاتف، أو أي نص</p>
+                            </div>
+                            
+                            <div>
+                                <label for="qrSize" class="block text-sm font-medium text-gray-700 mb-2">
+                                    <i class="fas fa-expand-arrows-alt mr-1"></i>
+                                    حجم QR Code
+                                </label>
+                                <select id="qrSize" name="qr_size"
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors">
+                                    <option value="100" {{ 'selected' if settings and settings.qr_size == '100' else '' }}>صغير (100x100)</option>
+                                    <option value="150" {{ 'selected' if settings and settings.qr_size == '150' else '' }}>متوسط (150x150)</option>
+                                    <option value="200" {{ 'selected' if settings and settings.qr_size == '200' else '' }}>كبير (200x200)</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <!-- ألوان QR Code -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                            <div>
+                                <label for="qrColor" class="block text-sm font-medium text-gray-700 mb-2">
+                                    <i class="fas fa-palette mr-1"></i>
+                                    لون QR Code
+                                </label>
+                                <div class="flex items-center space-x-3">
+                                    <input type="color" id="qrColor" name="qr_color"
+                                           class="w-16 h-12 border border-gray-300 rounded-lg cursor-pointer"
+                                           value="{{ settings.qr_color if settings and settings.qr_color else '#000000' }}">
+                                    <input type="text" 
+                                           class="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                                           value="{{ settings.qr_color if settings and settings.qr_color else '#000000' }}"
+                                           readonly>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label for="qrBackground" class="block text-sm font-medium text-gray-700 mb-2">
+                                    <i class="fas fa-fill-drip mr-1"></i>
+                                    لون الخلفية
+                                </label>
+                                <div class="flex items-center space-x-3">
+                                    <input type="color" id="qrBackground" name="qr_background"
+                                           class="w-16 h-12 border border-gray-300 rounded-lg cursor-pointer"
+                                           value="{{ settings.qr_background if settings and settings.qr_background else '#FFFFFF' }}">
+                                    <input type="text" 
+                                           class="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                                           value="{{ settings.qr_background if settings and settings.qr_background else '#FFFFFF' }}"
+                                           readonly>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- QR Preview -->
+                        <div class="mt-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-eye mr-1"></i>
+                                معاينة QR Code
+                            </label>
+                            <div class="bg-gray-50 border border-gray-200 rounded-lg p-4 flex items-center justify-center">
+                                <div id="qrPreview">
+                                    <div class="text-gray-400 text-center">
+                                        <i class="fas fa-qrcode text-4xl mb-2"></i>
+                                        <p class="text-sm">اكتب المحتوى لمعاينة QR Code</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Settings -->
+            <div class="bg-white rounded-2xl shadow-lg p-8">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
+                    <i class="fas fa-align-center mr-3 text-orange-600"></i>
+                    تذييل الفاتورة
+                </h2>
+                
+                <div class="space-y-6">
+                    <div>
+                        <label for="footerText" class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-align-center mr-1"></i>
+                            نص التذييل
+                        </label>
+                        <textarea id="footerText" name="footer_text" rows="4"
+                                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors"
+                                  placeholder="أدخل نص التذييل (مثل: شكراً لاختياركم خدماتنا)">{{ settings.footer_text if settings else '' }}</textarea>
+                    </div>
+                    
+                    <div>
+                        <label for="termsConditions" class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-file-contract mr-1"></i>
+                            الشروط والأحكام
+                        </label>
+                        <textarea id="termsConditions" name="terms_conditions" rows="6"
+                                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors"
+                                  placeholder="أدخل الشروط والأحكام">{{ settings.terms_conditions if settings else '' }}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Save Button -->
+            <div class="flex justify-center space-x-4">
+                <button type="submit" class="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white px-8 py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 flex items-center space-x-2">
+                    <i class="fas fa-save"></i>
+                    <span class="text-lg font-semibold">حفظ الإعدادات</span>
+                </button>
+                <button type="button" onclick="resetForm()" class="bg-gray-500 hover:bg-gray-600 text-white px-8 py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 flex items-center space-x-2">
+                    <i class="fas fa-undo"></i>
+                    <span class="text-lg font-semibold">إعادة تعيين</span>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notificationContainer" class="fixed top-4 right-4 z-50 space-y-2"></div>
+
+    <script>
+        // معاينة الشعار
+        function previewLogo(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('logoPreview').innerHTML = `<img src="${e.target.result}" alt="شعار الشركة" class="max-w-full max-h-full object-contain">`;
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // إعادة تعيين النموذج
+        function resetForm() {
+            if (confirm('هل أنت متأكد من إعادة تعيين جميع الإعدادات؟')) {
+                document.getElementById('invoiceSettingsForm').reset();
+                document.getElementById('logoPreview').innerHTML = '<i class="fas fa-image text-gray-400 text-4xl"></i>';
+                // إخفاء إعدادات QR
+                document.getElementById('qrSettings').classList.add('hidden');
+                clearQRPreview();
+            }
+        }
+
+        // تبديل إعدادات QR Code
+        function toggleQRSettings() {
+            const checkbox = document.getElementById('enableQR');
+            const qrSettings = document.getElementById('qrSettings');
+            
+            if (checkbox.checked) {
+                qrSettings.classList.remove('hidden');
+                generateQRPreview();
+            } else {
+                qrSettings.classList.add('hidden');
+                clearQRPreview();
+            }
+        }
+
+        // توليد معاينة QR Code
+        function generateQRPreview() {
+            const content = document.getElementById('qrContent').value.trim();
+            const size = document.getElementById('qrSize').value;
+            const color = document.getElementById('qrColor') ? document.getElementById('qrColor').value.replace('#', '') : '000000';
+            const bgcolor = document.getElementById('qrBackground') ? document.getElementById('qrBackground').value.replace('#', '') : 'FFFFFF';
+            const preview = document.getElementById('qrPreview');
+            
+            if (content) {
+                // استخدام API خارجي لتوليد QR Code مع الألوان
+                const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(content)}&color=${color}&bgcolor=${bgcolor}`;
+                preview.innerHTML = `
+                    <div class="text-center">
+                        <img src="${qrUrl}" alt="QR Code" class="mx-auto mb-2 border border-gray-300 rounded" style="max-width: ${Math.min(size, 200)}px; max-height: ${Math.min(size, 200)}px;">
+                        <p class="text-sm text-gray-600">المحتوى: ${content}</p>
+                        <p class="text-xs text-gray-500">الألوان: ${color} / ${bgcolor}</p>
+                    </div>
+                `;
+            } else {
+                clearQRPreview();
+            }
+        }
+
+        // مسح معاينة QR Code
+        function clearQRPreview() {
+            document.getElementById('qrPreview').innerHTML = `
+                <div class="text-gray-400 text-center">
+                    <i class="fas fa-qrcode text-4xl mb-2"></i>
+                    <p class="text-sm">اكتب المحتوى لمعاينة QR Code</p>
+                </div>
+            `;
+        }
+
+        // مراقبة تغيير محتوى QR
+        document.addEventListener('DOMContentLoaded', function() {
+            const qrContent = document.getElementById('qrContent');
+            const qrSize = document.getElementById('qrSize');
+            const qrColor = document.getElementById('qrColor');
+            const qrBackground = document.getElementById('qrBackground');
+            
+            if (qrContent) {
+                qrContent.addEventListener('input', generateQRPreview);
+            }
+            
+            if (qrSize) {
+                qrSize.addEventListener('change', generateQRPreview);
+            }
+            
+            if (qrColor) {
+                qrColor.addEventListener('change', function() {
+                    this.nextElementSibling.value = this.value;
+                    generateQRPreview();
+                });
+            }
+            
+            if (qrBackground) {
+                qrBackground.addEventListener('change', function() {
+                    this.nextElementSibling.value = this.value;
+                    generateQRPreview();
+                });
+            }
+            
+            // توليد معاينة عند تحميل الصفحة إذا كانت هناك بيانات
+            if (document.getElementById('enableQR').checked) {
+                generateQRPreview();
+            }
+        });
+
+        // التحقق من صحة البيانات
+        function validateForm() {
+            let isValid = true;
+            
+            // التحقق من اسم الشركة
+            const companyName = document.getElementById('companyName').value.trim();
+            if (!companyName) {
+                showError('companyName', 'اسم الشركة مطلوب');
+                isValid = false;
+            } else {
+                hideError('companyName');
+            }
+            
+            // التحقق من رقم الهاتف
+            const companyPhone = document.getElementById('companyPhone').value.trim();
+            if (!companyPhone) {
+                showError('companyPhone', 'رقم الهاتف مطلوب');
+                isValid = false;
+            } else {
+                hideError('companyPhone');
+            }
+            
+            // التحقق من عنوان الشركة
+            const companyAddress = document.getElementById('companyAddress').value.trim();
+            if (!companyAddress) {
+                showError('companyAddress', 'عنوان الشركة مطلوب');
+                isValid = false;
+            } else {
+                hideError('companyAddress');
+            }
+            
+            // التحقق من بادئة الفاتورة
+            const invoicePrefix = document.getElementById('invoicePrefix').value.trim();
+            if (!invoicePrefix) {
+                showError('invoicePrefix', 'بادئة الفاتورة مطلوبة');
+                isValid = false;
+            } else if (invoicePrefix.length > 10) {
+                showError('invoicePrefix', 'بادئة الفاتورة يجب أن تكون أقل من 10 أحرف');
+                isValid = false;
+            } else {
+                hideError('invoicePrefix');
+            }
+            
+            return isValid;
+        }
+
+        // إظهار خطأ
+        function showError(fieldId, message) {
+            const field = document.getElementById(fieldId);
+            field.classList.add('border-red-500');
+            
+            let errorDiv = field.parentNode.querySelector('.error-message');
+            if (!errorDiv) {
+                errorDiv = document.createElement('div');
+                errorDiv.className = 'error-message text-red-500 text-sm mt-1';
+                field.parentNode.appendChild(errorDiv);
+            }
+            errorDiv.textContent = message;
+        }
+
+        // إخفاء خطأ
+        function hideError(fieldId) {
+            const field = document.getElementById(fieldId);
+            field.classList.remove('border-red-500');
+            
+            const errorDiv = field.parentNode.querySelector('.error-message');
+            if (errorDiv) {
+                errorDiv.remove();
+            }
+        }
+
+        // إرسال النموذج
+        document.getElementById('invoiceSettingsForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            if (!validateForm()) {
+                showNotification('يرجى تصحيح الأخطاء قبل الإرسال', 'error');
+                return;
+            }
+            
+            try {
+                showNotification('جاري حفظ الإعدادات...', 'info');
+                
+                const formData = new FormData(this);
+                const response = await fetch('/api/invoice-settings', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showNotification('تم حفظ الإعدادات بنجاح!', 'success');
+                    
+                    // تحديث معاينة اللوقو إذا تم رفع ملف جديد
+                    if (result.logo_url) {
+                        document.getElementById('logoPreview').innerHTML = 
+                            `<img src="/${result.logo_url}" alt="شعار الشركة" class="max-w-full max-h-full object-contain">`;
+                    }
+                    
+                    // تحديث معاينة QR إذا كان مفعلاً
+                    if (document.getElementById('enableQR').checked) {
+                        generateQRPreview();
+                    }
+                } else {
+                    showNotification(result.message || 'خطأ في حفظ الإعدادات', 'error');
+                }
+                
+            } catch (error) {
+                console.error('Error saving settings:', error);
+                showNotification('خطأ في حفظ الإعدادات', 'error');
+            }
+        });
+
+        // إظهار الإشعارات
+        function showNotification(message, type) {
+            const container = document.getElementById('notificationContainer');
+            const notification = document.createElement('div');
+            
+            let bgColor = 'bg-blue-500';
+            let icon = 'fas fa-info-circle';
+            
+            if (type === 'success') {
+                bgColor = 'bg-green-500';
+                icon = 'fas fa-check-circle';
+            } else if (type === 'error') {
+                bgColor = 'bg-red-500';
+                icon = 'fas fa-exclamation-circle';
+            } else if (type === 'warning') {
+                bgColor = 'bg-yellow-500';
+                icon = 'fas fa-exclamation-triangle';
+            }
+            
+            notification.className = `${bgColor} text-white px-6 py-3 rounded-lg shadow-lg flex items-center space-x-2 transform transition-all duration-300 translate-x-full`;
+            notification.innerHTML = `
+                <i class="${icon}"></i>
+                <span>${message}</span>
+            `;
+            
+            container.appendChild(notification);
+            
+            // إظهار الإشعار
+            setTimeout(() => {
+                notification.classList.remove('translate-x-full');
+            }, 100);
+            
+            // إخفاء الإشعار بعد 5 ثوان
+            setTimeout(() => {
+                notification.classList.add('translate-x-full');
+                setTimeout(() => {
+                    container.removeChild(notification);
+                }, 300);
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
